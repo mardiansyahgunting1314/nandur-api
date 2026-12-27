@@ -71,8 +71,34 @@ export const users = pgTable('users', {
   verificationReason: text(),
   // Akun contoh yang boleh memakai "Ganti peran" saat DEMO_MODE. Hanya diisi oleh perintah seed.
   isDemo: boolean().notNull().default(false),
+  address: text(),
+  avatarUploadId: uuid(),
+  // Preferensi notifikasi di aplikasi. Notifikasi keamanan selalu dikirim.
+  notifyReports: boolean().notNull().default(true),
+  notifyFunds: boolean().notNull().default(true),
+  notifyMarket: boolean().notNull().default(true),
   createdAt: createdAt(),
 });
+
+/**
+ * Satu sesi masuk = satu rangkaian refresh token (`id` = `refresh_tokens.family_id`).
+ * Access token membawa id sesi; sesi yang dicabut langsung ditolak. IP tidak disimpan.
+ */
+export const sessions = pgTable(
+  'sessions',
+  {
+    id: uuid().primaryKey(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    device: text().notNull(),
+    createdAt: createdAt(),
+    lastUsedAt: ts().notNull().defaultNow(),
+    expiresAt: ts().notNull(),
+    revokedAt: ts(),
+  },
+  (t) => [index('sessions_user_idx').on(t.userId)],
+);
 
 export const refreshTokens = pgTable(
   'refresh_tokens',

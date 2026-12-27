@@ -170,6 +170,7 @@ export async function reviewReport(
       await notify(
         tx,
         rep.farmerId,
+        'reports',
         'Laporan perlu diperbaiki',
         input.reviewNote ?? `Laporan ${label} Anda perlu diperbaiki. Buka laporan untuk melihat catatannya.`,
         `/reports/${rep.id}`,
@@ -207,10 +208,11 @@ export async function reviewReport(
         .where(and(eq(trees.id, rep.treeId), isNull(trees.lat)));
     }
 
-    await notify(tx, rep.farmerId, 'Laporan disetujui', `Laporan ${label} Anda sudah disetujui.`, `/reports/${rep.id}`);
+    await notify(tx, rep.farmerId, 'reports', 'Laporan disetujui', `Laporan ${label} Anda sudah disetujui.`, `/reports/${rep.id}`);
     await notify(
       tx,
       inv!.investorId,
+      'reports',
       'Kabar baru dari kebun',
       `Laporan ${label} untuk ${inv!.code} sudah diperiksa dan disetujui.`,
       `/investments/${inv!.id}`,

@@ -47,8 +47,14 @@ export function newOpaqueToken(): string {
 
 const ISSUER = 'nandur-api';
 
-export async function signAccessToken(secret: string, userId: string, role: Role, ttlSec: number): Promise<string> {
-  return new SignJWT({ role })
+export async function signAccessToken(
+  secret: string,
+  userId: string,
+  role: Role,
+  ttlSec: number,
+  sessionId: string,
+): Promise<string> {
+  return new SignJWT({ role, sid: sessionId })
     .setProtectedHeader({ alg: 'HS256' })
     .setSubject(userId)
     .setIssuer(ISSUER)
@@ -57,13 +63,18 @@ export async function signAccessToken(secret: string, userId: string, role: Role
     .sign(new TextEncoder().encode(secret));
 }
 
-export async function verifyAccessToken(secret: string, token: string): Promise<string | null> {
+/** `sessionId` null untuk token lama yang diterbitkan sebelum sesi dicatat; token itu tetap berlaku sampai habis. */
+export async function verifyAccessToken(
+  secret: string,
+  token: string,
+): Promise<{ userId: string; sessionId: string | null } | null> {
   try {
     const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
       issuer: ISSUER,
       algorithms: ['HS256'],
     });
-    return typeof payload.sub === 'string' ? payload.sub : null;
+    if (typeof payload.sub !== 'string') return null;
+    return { userId: payload.sub, sessionId: typeof payload.sid === 'string' ? payload.sid : null };
   } catch {
     return null;
   }

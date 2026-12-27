@@ -102,11 +102,12 @@ src/
   lib/               http.ts (rute, auth, validasi), money.ts (semua rumus uang),
                      crypto.ts (sandi, token, enkripsi), mailer.ts (antarmuka email),
                      limiter.ts, sniff.ts, storage.ts, png.ts
-  services/          Aturan bisnis dalam transaksi: investments, reports, market
-  routes/            auth, uploads, public, lands, investments, farmer, market, admin
+  services/          Aturan bisnis dalam transaksi: investments, reports, market, sessions
+  routes/            auth, account (profil, sesi, preferensi), uploads, public, lands,
+                     investments, farmer, market, admin
   seed/              Data contoh; species.json dan care-items.json adalah isi katalog
 test/                Tes alur utuh, hak akses, uang dan idempotensi, auth dan unggahan,
-                     kata sandi, serta alur lahan, verifikasi, dan permintaan
+                     kata sandi, profil dan sesi, serta alur lahan, verifikasi, dan permintaan
 ```
 
 ## Aturan yang dijaga server
@@ -118,6 +119,8 @@ test/                Tes alur utuh, hak akses, uang dan idempotensi, auth dan un
 - **Idempoten**: bayar, cairkan, dan selesaikan pesanan aman dipanggil dua kali; buku dana punya kunci unik per peristiwa. Laporan petani memakai `clientId` dari perangkat sehingga kiriman ulang saat sinyal buruk tidak menggandakan laporan.
 - **Hak akses per objek**: pengguna hanya bisa membuka lahan, investasi, pohon, laporan, pesanan, dan berkas privat miliknya (atau yang ia kerjakan). Admin tidak bisa mendaftar sendiri.
 - **Kata sandi**: lupa kata sandi memakai kode 6 angka (15 menit, 5 percobaan, sekali pakai, disimpan sebagai HMAC); atur ulang mencabut semua sesi. Kata sandi akun demo tidak bisa diubah.
+- **Sesi**: tiap masuk tercatat sebagai satu perangkat. Keluar, mengeluarkan perangkat, ganti atau atur ulang kata sandi langsung menolak access token sesi itu. Akun demo dipakai bersama, jadi tidak bisa mengeluarkan sesi orang lain.
+- **Preferensi notifikasi**: laporan, dana, dan pasar bisa dimatikan per pengguna; notifikasi keamanan selalu dikirim.
 - **Data sensitif**: sandi di-hash dengan scrypt. Nomor KTP dan rekening dienkripsi (AES-256-GCM) dan hanya ditampilkan tersamar. Refresh token disimpan sebagai hash, berputar, dan seluruh sesi dicabut bila token lama dipakai ulang.
 - **Unggahan**: JPG, PNG, WEBP, PDF sampai 8 MB; jenis dikenali dari isi berkas, bukan dari nama. Berkas disajikan dengan `nosniff` dan CSP `sandbox`.
 - **Zona ketinggian lahan** ditentukan server dari `elevationM`: RENDAH di bawah 400 m, MENENGAH 400 sampai di bawah 700 m, TINGGI 700 m ke atas.

@@ -230,8 +230,10 @@ describe('lupa kata sandi tanpa pengirim email', () => {
       expect(unknown.body).toEqual({ data: { sent: true } });
       const res = await ctx.call('POST', '/auth/reset-password', { body: { email: s.email, code: known.body.data.demoCode, password: NEW_PASSWORD } });
       expect(res.status).toBe(204);
-      await must(ctx.call('POST', '/auth/login', { body: { email: s.email, password: NEW_PASSWORD } }));
-      const notif = await must(ctx.call('GET', '/notifications', { token: s.token }));
+      const fresh = await must(ctx.call('POST', '/auth/login', { body: { email: s.email, password: NEW_PASSWORD } }));
+      // Sesi lama langsung ditolak setelah atur ulang.
+      expect((await ctx.call('GET', '/notifications', { token: s.token })).status).toBe(401);
+      const notif = await must(ctx.call('GET', '/notifications', { token: fresh.body.data.accessToken }));
       expect(notif.body.data.some((n: any) => n.title === 'Kata sandi diubah')).toBe(true);
     } finally {
       await ctx.close();

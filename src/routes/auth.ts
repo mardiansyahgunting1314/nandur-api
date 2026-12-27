@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto';
-import { and, desc, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthResultDto, NotificationDto, ROLES, UserDto } from '../contract.js';
 import type { Db } from '../db/client.js';
-import { notifications, passwordResetCodes, refreshTokens, users, type UserRow } from '../db/schema.js';
+import { notifications, passwordResetCodes, refreshTokens, sessions, users, type UserRow } from '../db/schema.js';
 import {
   encryptField,
   hashPassword,
@@ -19,6 +19,7 @@ import { AppError, conflict, forbidden, invalidState, notFound, unauthenticated 
 import { IdParams, PageQuery, listResult, pageOf, type Api, type Deps } from '../lib/http.js';
 import { notificationDto, userDto } from '../serializers.js';
 import { claimUploads, notify } from '../services/common.js';
+import { deviceOf, revokeSessions } from '../services/sessions.js';
 
 const name = z.string().trim().min(2).max(100);
 const phone = z
@@ -77,15 +78,27 @@ const tooMany = () => new AppError('RATE_LIMITED', 'Terlalu banyak percobaan unt
 
 const DAY = 24 * 3600 * 1000;
 
-export async function issueTokens(deps: Deps, db: Db, user: UserRow, familyId: string = randomUUID()) {
+/**
+ * Menerbitkan pasangan token. Tanpa `sessionId` berarti masuk baru: sesi baru dicatat dengan nama perangkat
+ * dari User-Agent. Dengan `sessionId` berarti perpanjangan sesi yang sama.
+ */
+export async function issueTokens(
+  deps: Deps,
+  db: Db,
+  user: UserRow,
+  userAgent: string | undefined,
+  sessionId?: string,
+) {
   const refreshToken = newOpaqueToken();
-  await db.insert(refreshTokens).values({
-    userId: user.id,
-    familyId,
-    tokenHash: sha256(refreshToken),
-    expiresAt: new Date(Date.now() + deps.config.refreshTokenTtlDays * DAY),
-  });
-  const accessToken = await signAccessToken(deps.config.jwtSecret, user.id, user.role, deps.config.accessTokenTtlSec);
+  const expiresAt = new Date(Date.now() + deps.config.refreshTokenTtlDays * DAY);
+  const id = sessionId ?? randomUUID();
+  const now = new Date();
+  await db
+    .insert(sessions)
+    .values({ id, userId: user.id, device: deviceOf(userAgent), expiresAt, lastUsedAt: now })
+    .onConflictDoUpdate({ target: sessions.id, set: { lastUsedAt: now, expiresAt } });
+  await db.insert(refreshTokens).values({ userId: user.id, familyId: id, tokenHash: sha256(refreshToken), expiresAt });
+  const accessToken = await signAccessToken(deps.config.jwtSecret, user.id, user.role, deps.config.accessTokenTtlSec, id);
   return { accessToken, refreshToken };
 }
 
@@ -106,7 +119,7 @@ export function authRoutes(api: Api) {
       strictRateLimit: true,
     },
     async (ctx) => {
-      const { db, config, body } = ctx;
+      const { db, config, body, req, baseUrl } = ctx;
       const passwordHash = await hashPassword(body.password, config.passwordCostLog2);
       const [user] = await db
         .insert(users)
@@ -114,8 +127,8 @@ export function authRoutes(api: Api) {
         .onConflictDoNothing({ target: users.email })
         .returning();
       if (!user) throw conflict('Email ini sudah terdaftar. Silakan masuk, atau pakai email lain.');
-      const tokens = await issueTokens(ctx, db, user);
-      return { status: 201, data: { user: userDto(user, config.demoMode), ...tokens } };
+      const tokens = await issueTokens(ctx, db, user, req.headers['user-agent']);
+      return { status: 201, data: { user: userDto(user, config.demoMode, baseUrl), ...tokens } };
     },
   );
 
@@ -130,14 +143,14 @@ export function authRoutes(api: Api) {
       strictRateLimit: true,
     },
     async (ctx) => {
-      const { db, config, body } = ctx;
+      const { db, config, body, req, baseUrl } = ctx;
       const [user] = await db.select().from(users).where(eq(users.email, body.email)).limit(1);
       // Tetap menghitung hash untuk email yang tidak ada agar waktu jawab tidak membocorkan keberadaan akun.
       dummyHash ??= hashPassword('kata-sandi-pembanding', config.passwordCostLog2);
       const ok = await verifyPassword(body.password, user?.passwordHash ?? (await dummyHash));
       if (!user || !ok) throw unauthenticated(WRONG_LOGIN);
-      const tokens = await issueTokens(ctx, db, user);
-      return { data: { user: userDto(user, config.demoMode), ...tokens } };
+      const tokens = await issueTokens(ctx, db, user, req.headers['user-agent']);
+      return { data: { user: userDto(user, config.demoMode, baseUrl), ...tokens } };
     },
   );
 
@@ -152,18 +165,16 @@ export function authRoutes(api: Api) {
       strictRateLimit: true,
     },
     async (ctx) => {
-      const { db, body } = ctx;
+      const { db, body, req } = ctx;
       const [row] = await db
         .select()
         .from(refreshTokens)
         .where(eq(refreshTokens.tokenHash, sha256(body.refreshToken)))
         .limit(1);
       if (!row || row.revokedAt || row.expiresAt.getTime() < Date.now()) throw unauthenticated(BAD_REFRESH);
-      const revokeFamily = () =>
-        db
-          .update(refreshTokens)
-          .set({ revokedAt: new Date() })
-          .where(and(eq(refreshTokens.familyId, row.familyId), isNull(refreshTokens.revokedAt)));
+      const revokeFamily = () => revokeSessions(db, row.userId, { only: row.familyId });
+      const [session] = await db.select().from(sessions).where(eq(sessions.id, row.familyId)).limit(1);
+      if (session?.revokedAt) throw unauthenticated(BAD_REFRESH);
       // Token yang sudah pernah ditukar dipakai lagi = kemungkinan dicuri: seluruh rangkaian sesi dicabut.
       if (row.usedAt) {
         await revokeFamily();
@@ -180,7 +191,7 @@ export function authRoutes(api: Api) {
       }
       const [user] = await db.select().from(users).where(eq(users.id, row.userId)).limit(1);
       if (!user) throw unauthenticated(BAD_REFRESH);
-      return { data: await issueTokens(ctx, db, user, row.familyId) };
+      return { data: await issueTokens(ctx, db, user, req.headers['user-agent'], row.familyId) };
     },
   );
 
@@ -189,21 +200,16 @@ export function authRoutes(api: Api) {
       method: 'POST',
       url: '/auth/logout',
       tag: 'Auth',
-      summary: 'Keluar: mencabut refresh token dan rangkaiannya (selalu 204)',
+      summary: 'Keluar: mencabut sesi itu; access token-nya langsung ditolak (selalu 204)',
       body: RefreshBody,
     },
     async ({ db, body }) => {
       const [row] = await db
-        .select({ familyId: refreshTokens.familyId })
+        .select({ familyId: refreshTokens.familyId, userId: refreshTokens.userId })
         .from(refreshTokens)
         .where(eq(refreshTokens.tokenHash, sha256(body.refreshToken)))
         .limit(1);
-      if (row) {
-        await db
-          .update(refreshTokens)
-          .set({ revokedAt: new Date() })
-          .where(and(eq(refreshTokens.familyId, row.familyId), isNull(refreshTokens.revokedAt)));
-      }
+      if (row) await revokeSessions(db, row.userId, { only: row.familyId });
     },
   );
 
@@ -300,11 +306,8 @@ export function authRoutes(api: Api) {
           .returning({ id: passwordResetCodes.id });
         if (!used) throw invalidCode();
         await tx.update(users).set({ passwordHash }).where(eq(users.id, user.id));
-        await tx
-          .update(refreshTokens)
-          .set({ revokedAt: new Date() })
-          .where(and(eq(refreshTokens.userId, user.id), isNull(refreshTokens.revokedAt)));
-        await notify(tx, user.id, 'Kata sandi diubah', 'Kata sandi Anda baru saja diatur ulang. Bila bukan Anda, segera hubungi admin NANDUR.', '/me');
+        await revokeSessions(tx, user.id);
+        await notify(tx, user.id, 'security', 'Kata sandi diubah', 'Kata sandi Anda baru saja diatur ulang. Bila bukan Anda, segera hubungi admin NANDUR.', '/me');
       });
     },
   );
@@ -336,43 +339,12 @@ export function authRoutes(api: Api) {
           if (row?.userId === user.id) keepFamily = row.familyId;
         }
         await tx.update(users).set({ passwordHash }).where(eq(users.id, user.id));
-        await tx
-          .update(refreshTokens)
-          .set({ revokedAt: new Date() })
-          .where(
-            and(
-              eq(refreshTokens.userId, user.id),
-              isNull(refreshTokens.revokedAt),
-              keepFamily ? ne(refreshTokens.familyId, keepFamily) : undefined,
-            ),
-          );
+        await revokeSessions(tx, user.id, { except: keepFamily });
         await tx
           .update(passwordResetCodes)
           .set({ usedAt: new Date() })
           .where(and(eq(passwordResetCodes.userId, user.id), isNull(passwordResetCodes.usedAt)));
       });
-    },
-  );
-
-  api.auth(
-    { method: 'GET', url: '/me', tag: 'Auth', summary: 'Profil akun yang sedang masuk', response: UserDto },
-    async ({ user, config }) => ({ data: userDto(user, config.demoMode) }),
-  );
-
-  api.auth(
-    {
-      method: 'PATCH',
-      url: '/me',
-      tag: 'Auth',
-      summary: 'Ubah nama atau nomor HP',
-      body: z.object({ name: name.optional(), phone: phone.optional() }),
-      response: UserDto,
-    },
-    async ({ db, user, body, config }) => {
-      const patch = { ...(body.name ? { name: body.name } : {}), ...(body.phone ? { phone: body.phone } : {}) };
-      if (!Object.keys(patch).length) return { data: userDto(user, config.demoMode) };
-      const [row] = await db.update(users).set(patch).where(eq(users.id, user.id)).returning();
-      return { data: userDto(row!, config.demoMode) };
     },
   );
 
@@ -386,7 +358,7 @@ export function authRoutes(api: Api) {
       body: VerificationBody,
       response: UserDto,
     },
-    async ({ db, user, body, config }) => {
+    async ({ db, user, body, config, baseUrl }) => {
       if (user.verificationStatus === 'VERIFIED') {
         throw invalidState('Akun Anda sudah terverifikasi. Tidak perlu mengajukan lagi.');
       }
@@ -411,7 +383,7 @@ export function authRoutes(api: Api) {
           .returning();
         return updated!;
       });
-      return { data: userDto(row, config.demoMode) };
+      return { data: userDto(row, config.demoMode, baseUrl) };
     },
   );
 
@@ -426,7 +398,7 @@ export function authRoutes(api: Api) {
       strictRateLimit: true,
     },
     async (ctx) => {
-      const { db, config, user, body } = ctx;
+      const { db, config, user, body, req, baseUrl, sessionId } = ctx;
       if (!config.demoMode) throw notFound('Alamat');
       if (!user.isDemo) throw forbidden('Hanya akun demo yang bisa berganti peran.');
       const [target] = await db
@@ -436,13 +408,26 @@ export function authRoutes(api: Api) {
         .orderBy(users.createdAt)
         .limit(1);
       if (!target) throw notFound('Akun contoh untuk peran ini');
-      // Refresh token lama milik akun pemanggil dicabut.
+      // Refresh token sesi pemanggil dicabut. Akun demo dipakai bersama, jadi sesi orang lain tidak disentuh,
+      // dan access token lama dibiarkan habis sendiri supaya permintaan yang sedang berjalan tidak gagal.
       await db
         .update(refreshTokens)
         .set({ revokedAt: new Date() })
-        .where(and(eq(refreshTokens.userId, user.id), isNull(refreshTokens.revokedAt)));
-      const tokens = await issueTokens(ctx, db, target);
-      return { data: { user: userDto(target, true), ...tokens } };
+        .where(
+          and(
+            eq(refreshTokens.userId, user.id),
+            isNull(refreshTokens.revokedAt),
+            sessionId ? eq(refreshTokens.familyId, sessionId) : undefined,
+          ),
+        );
+      if (sessionId) {
+        await db
+          .update(sessions)
+          .set({ expiresAt: new Date(Date.now() + config.accessTokenTtlSec * 1000) })
+          .where(eq(sessions.id, sessionId));
+      }
+      const tokens = await issueTokens(ctx, db, target, req.headers['user-agent']);
+      return { data: { user: userDto(target, true, baseUrl), ...tokens } };
     },
   );
 

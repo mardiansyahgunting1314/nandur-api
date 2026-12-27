@@ -65,7 +65,7 @@ echo "$LOGIN" | jq '.data.user'
 PENANAM=$(echo "$LOGIN" | jq -r '.data.accessToken')
 ```
 
-`accessToken` berlaku 15 menit dan dikirim sebagai `Authorization: Bearer <token>`. `refreshToken` berlaku 30 hari dan **sekali pakai**: tiap `POST /auth/refresh` mengembalikan pasangan baru. Bila refresh token lama dipakai lagi, seluruh sesi itu dicabut dan pengguna harus masuk ulang.
+`accessToken` berlaku 15 menit dan dikirim sebagai `Authorization: Bearer <token>`. `accessToken` juga membawa id sesi, sehingga sesi yang dicabut langsung ditolak. `refreshToken` berlaku 30 hari dan **sekali pakai**: tiap `POST /auth/refresh` mengembalikan pasangan baru. Bila refresh token lama dipakai lagi, seluruh sesi itu dicabut dan pengguna harus masuk ulang.
 
 ```bash
 REFRESH=$(echo "$LOGIN" | jq -r '.data.refreshToken')
@@ -108,6 +108,56 @@ Yang perlu diketahui klien:
 - Batas: 5 permintaan kode dan 15 percobaan atur ulang per email per 15 menit (429 `RATE_LIMITED`), ditambah batas per alamat IP untuk semua rute auth.
 
 Server tidak pernah menulis kode ke log dan hanya menyimpan HMAC-nya.
+
+## Profil, perangkat yang masuk, dan preferensi notifikasi
+
+Contoh ini memakai akun baru, karena akun demo dipakai bersama dan sengaja dibatasi.
+
+```bash
+EMAIL_AKUN="akun-$(date +%s)@contoh.test"
+AKUN=$(curl -s $API/auth/register -A 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Chrome/131 Safari/537.36' \
+  -H 'content-type: application/json' \
+  -d "{\"name\":\"Pemilik Akun\",\"email\":\"$EMAIL_AKUN\",\"phone\":\"081234567890\",\"password\":\"sandi-akun-123\",\"role\":\"INVESTOR\"}" | jq -r '.data.accessToken')
+
+# Foto profil: unggah sebagai PUBLIC, lalu pasang dengan avatarUploadId.
+curl -s "$(curl -s $API/listings | jq -r '.data[0].photoUrl')" -o /tmp/nandur-avatar.png
+AVATAR=$(curl -s $API/uploads -H "authorization: Bearer $AKUN" -F "file=@/tmp/nandur-avatar.png" -F "visibility=PUBLIC" | jq -r '.data.id')
+curl -s -X PATCH $API/me -H "authorization: Bearer $AKUN" -H 'content-type: application/json' \
+  -d "{\"address\":\"Jl. Contoh No. 5, Sleman\",\"avatarUploadId\":\"$AVATAR\"}" | jq '.data | {name, address, avatarUrl, isDemo}'
+
+# Masuk dari "perangkat" kedua, lalu lihat daftar perangkat.
+HP=$(curl -s $API/auth/login -A 'NANDUR/0.2 (Android 14; Dart/3.5)' -H 'content-type: application/json' \
+  -d "{\"email\":\"$EMAIL_AKUN\",\"password\":\"sandi-akun-123\"}" | jq -r '.data.accessToken')
+curl -s $API/me/sessions -H "authorization: Bearer $AKUN" | jq '.data[] | {id, device, current}'
+
+# Keluarkan perangkat lain: token HP langsung ditolak.
+curl -s -o /dev/null -w '%{http_code}\n' -X POST $API/me/sessions/revoke-others -H "authorization: Bearer $AKUN"   # 204
+curl -s $API/me -H "authorization: Bearer $HP" | jq -r '.error.code'                                              # UNAUTHENTICATED
+
+# Preferensi notifikasi.
+curl -s -X PATCH $API/me/preferences -H "authorization: Bearer $AKUN" -H 'content-type: application/json' \
+  -d '{"market":false}' | jq '.data'
+```
+
+**Profil.** `User` sekarang membawa `avatarUrl` (atau `null`), `address` (atau `null`), dan `isDemo`. `PATCH /me` menerima `name`, `phone`, `address`, dan `avatarUploadId`; kolom yang tidak dikirim tidak berubah. `avatarUploadId` harus unggahan milik sendiri, `PUBLIC`, dan berupa gambar; selain itu 400. `null` menghapus foto; `address` kosong atau `null` menghapus alamat.
+
+**Perangkat yang masuk.** Satu baris per sesi masuk yang masih berlaku: `{ id, device, createdAt, lastUsedAt, current }`. Sesi ini selalu di urutan pertama.
+
+- `device` diringkas dari `User-Agent` saat masuk, misalnya "Chrome di macOS" atau "Aplikasi NANDUR di Android". Aplikasi mobile sebaiknya mengirim `User-Agent` yang memuat kata `NANDUR` dan nama sistemnya. IP tidak disimpan.
+- `DELETE /me/sessions/:id` (204) mengeluarkan satu perangkat; id milik orang lain atau yang sudah dicabut dijawab 404. `POST /me/sessions/revoke-others` (204) mengeluarkan semua kecuali sesi ini.
+- Pencabutan berlaku **seketika**: access token sesi yang dicabut langsung dijawab 401, tidak menunggu 15 menit. Ini juga berlaku untuk keluar (`logout`), ganti kata sandi, dan atur ulang kata sandi. Klien yang menerima 401 dan gagal `refresh` harus kembali ke layar masuk.
+- `lastUsedAt` diperbarui saat token diperpanjang dan paling sering tiap 5 menit saat dipakai.
+- Access token yang terbit sebelum fitur ini (tanpa id sesi) tetap diterima sampai habis; pada token seperti itu semua baris `current: false`.
+- **Akun demo dipakai bersama**: daftar hanya menampilkan sesi ini, dan mengeluarkan sesi lain atau `revoke-others` dijawab 409 `DEMO_ACCOUNT`. `switch-role` hanya mencabut refresh token sesi pemanggil.
+
+**Preferensi notifikasi.** `GET /me/preferences` mengembalikan `{ reports, funds, market }`, semuanya `true` sejak awal. `PATCH` menerima sebagian kolom. Jenis yang dimatikan tidak lagi dibuat untuk pengguna itu (tidak muncul di `GET /notifications`):
+
+| Jenis | Notifikasi |
+|---|---|
+| `reports` | Laporan disetujui / perlu diperbaiki, kabar baru dari kebun, tugas baru, hasil tinjauan lahan, paket khusus siap |
+| `funds` | Pembayaran diterima, dana dicairkan, bagi hasil diterima, investasi selesai |
+| `market` | Pesanan baru / dikonfirmasi / dikirim / selesai / dibatalkan, pohon dipanen |
+| selalu dikirim | Kata sandi diubah, hasil verifikasi akun petani |
 
 ## Ganti peran (hanya mode demo)
 
@@ -283,4 +333,10 @@ Beberapa hal tidak dirinci kontrak; inilah yang dipakai server:
 | `DEMO_ACCOUNT` | Berlaku untuk akun bertanda demo di basis data, tidak tergantung `DEMO_MODE` |
 | Batas lupa kata sandi per email | 5 permintaan kode dan 15 percobaan atur ulang per 15 menit, dijawab 429 `RATE_LIMITED` |
 | `reset-password` untuk email tak terdaftar atau kode bukan 6 angka | 400 `INVALID_CODE`, sama seperti kode salah |
+| `User.avatarUrl`, `User.address` | Selalu ada; `null` bila kosong. `isDemo` selalu ada (tanda di basis data), terpisah dari `demo: true` yang hanya muncul saat `DEMO_MODE` |
+| Hasil verifikasi akun petani | Diperlakukan seperti notifikasi keamanan: selalu dikirim, tidak ikut `reports` |
+| `GET /me/sessions` | `data` berupa larik, ditambah `meta`; tanpa paginasi (maks 100) |
+| `DELETE /me/sessions/:id` untuk sesi sendiri yang sedang dipakai | Boleh (sama dengan keluar), termasuk di akun demo |
+| `revoke-others` dengan access token lama tanpa id sesi | Semua sesi tercatat dicabut, karena tidak ada "sesi ini" |
+| `switch-role` | Hanya mencabut refresh token sesi pemanggil; access token lama dibiarkan habis sendiri (maks 15 menit) |
 | Investasi `COMPLETED` | Saat semua panennya punya penawaran, stoknya 0, dan tidak ada pesanan yang masih berjalan |

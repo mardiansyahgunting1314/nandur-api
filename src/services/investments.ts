@@ -210,6 +210,7 @@ export async function paySimulated(db: Db, user: UserRow, investmentId: string):
     await notify(
       tx,
       inv.investorId,
+      'funds',
       'Pembayaran diterima',
       `Dana ${rupiah(inv.total)} untuk ${inv.code} sudah masuk dana titipan. Petani akan mulai menanam.`,
       `/investments/${inv.id}`,
@@ -217,6 +218,7 @@ export async function paySimulated(db: Db, user: UserRow, investmentId: string):
     await notify(
       tx,
       pkg.farmerId,
+      'reports',
       'Ada tugas tanam baru',
       `${inv.treeCount} pohon ${speciesName} siap ditanam untuk ${inv.code}.`,
       `/investments/${inv.id}`,
@@ -312,6 +314,7 @@ export async function releaseMilestone(db: Db, investmentId: string, milestone: 
     await notify(
       tx,
       pkg!.farmerId,
+      'funds',
       'Dana dicairkan',
       `${rupiah(amount)} untuk ${MILESTONE_LABEL[milestone]} ${inv.code} sudah dicairkan.`,
       `/investments/${inv.id}`,
@@ -319,6 +322,7 @@ export async function releaseMilestone(db: Db, investmentId: string, milestone: 
     await notify(
       tx,
       inv.investorId,
+      'funds',
       'Dana titipan dicairkan ke petani',
       `${rupiah(amount)} dicairkan untuk ${MILESTONE_LABEL[milestone]} ${inv.code}.`,
       `/investments/${inv.id}`,

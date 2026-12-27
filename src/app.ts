@@ -12,6 +12,7 @@ import { makeApi, type Deps } from './lib/http.js';
 import { keyedLimiter } from './lib/limiter.js';
 import type { Mailer } from './lib/mailer.js';
 import { diskStorage, memoryStorage, type Storage } from './lib/storage.js';
+import { accountRoutes } from './routes/account.js';
 import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
 import { farmerRoutes } from './routes/farmer.js';
@@ -95,7 +96,7 @@ export async function buildApp(opts: {
   await app.register(cors, {
     // Hanya origin di CORS_ORIGINS. Permintaan tanpa header Origin (aplikasi mobile, curl) tidak terpengaruh CORS.
     origin: config.corsOrigins,
-    methods: ['GET', 'POST', 'PATCH', 'OPTIONS'],
+    methods: ['GET', 'POST', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Authorization', 'Content-Type'],
     maxAge: 600,
   });
@@ -115,7 +116,8 @@ export async function buildApp(opts: {
       },
       servers: [{ url: '/' }],
       tags: [
-        { name: 'Auth', description: 'Daftar, masuk, token, profil, verifikasi petani' },
+        { name: 'Auth', description: 'Daftar, masuk, token, kata sandi, verifikasi petani' },
+        { name: 'Akun', description: 'Profil, perangkat yang masuk, preferensi notifikasi' },
         { name: 'Demo', description: 'Ganti peran akun contoh (hanya DEMO_MODE=true)' },
         { name: 'Berkas', description: 'Unggah dan ambil foto atau dokumen' },
         { name: 'Publik', description: 'Katalog pohon, panduan, paket tanam, pasar, statistik' },
@@ -137,6 +139,7 @@ export async function buildApp(opts: {
     async (v1) => {
       const api = makeApi(v1, deps);
       authRoutes(api);
+      accountRoutes(api);
       uploadRoutes(api);
       publicRoutes(api);
       landRoutes(api);

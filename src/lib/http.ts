@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type { Config } from '../config.js';
 import type { Role } from '../contract.js';
 import type { Db } from '../db/client.js';
-import { users, type UserRow } from '../db/schema.js';
+import { sessions, users, type UserRow } from '../db/schema.js';
 import { verifyAccessToken } from './crypto.js';
 import { forbidden, unauthenticated, validation } from './errors.js';
 import type { KeyedLimiter } from './limiter.js';
@@ -39,6 +39,8 @@ export interface Ctx<U, B, Q, P> extends Deps {
   req: FastifyRequest;
   reply: FastifyReply;
   user: U;
+  /** Id sesi dari access token; null untuk tamu atau token lama tanpa id sesi. */
+  sessionId: string | null;
   body: Out<B>;
   query: Out<Q>;
   params: Out<P>;
@@ -47,7 +49,7 @@ export interface Ctx<U, B, Q, P> extends Deps {
 }
 
 export interface RouteSpec<B, Q, P> {
-  method: 'GET' | 'POST' | 'PATCH';
+  method: 'GET' | 'POST' | 'PATCH' | 'DELETE';
   url: string;
   tag: string;
   summary: string;
@@ -102,13 +104,24 @@ function parse(schema: z.ZodType, value: unknown, where: string): unknown {
   return r.data;
 }
 
-async function authenticate(deps: Deps, req: FastifyRequest): Promise<UserRow | null> {
+const TOUCH_EVERY_MS = 5 * 60 * 1000;
+
+async function authenticate(deps: Deps, req: FastifyRequest): Promise<{ user: UserRow; sessionId: string | null } | null> {
   const header = req.headers.authorization;
   if (!header || !header.toLowerCase().startsWith('bearer ')) return null;
-  const userId = await verifyAccessToken(deps.config.jwtSecret, header.slice(7).trim());
-  if (!userId) return null;
-  const [row] = await deps.db.select().from(users).where(eq(users.id, userId)).limit(1);
-  return row ?? null;
+  const claims = await verifyAccessToken(deps.config.jwtSecret, header.slice(7).trim());
+  if (!claims) return null;
+  const [user] = await deps.db.select().from(users).where(eq(users.id, claims.userId)).limit(1);
+  if (!user) return null;
+  if (claims.sessionId) {
+    // Sesi yang dicabut (keluar, ganti kata sandi, dicabut dari perangkat lain) langsung ditolak.
+    const [session] = await deps.db.select().from(sessions).where(eq(sessions.id, claims.sessionId)).limit(1);
+    if (!session || session.userId !== user.id || session.revokedAt) return null;
+    if (Date.now() - session.lastUsedAt.getTime() > TOUCH_EVERY_MS) {
+      await deps.db.update(sessions).set({ lastUsedAt: new Date() }).where(eq(sessions.id, session.id));
+    }
+  }
+  return { user, sessionId: claims.sessionId };
 }
 
 export function baseUrlOf(config: Config, req: FastifyRequest): string {
@@ -176,7 +189,8 @@ export function makeApi(app: FastifyInstance, deps: Deps) {
         response: { 200: success, '4xx': ERROR_SCHEMA },
       },
       handler: async (req, reply) => {
-        const user = await authenticate(deps, req);
+        const auth = await authenticate(deps, req);
+        const user = auth?.user ?? null;
         if (mode === 'required') {
           if (!user) throw unauthenticated();
           if (spec.roles && !spec.roles.includes(user.role)) {
@@ -188,6 +202,7 @@ export function makeApi(app: FastifyInstance, deps: Deps) {
           req,
           reply,
           user: user as U,
+          sessionId: auth?.sessionId ?? null,
           params: (spec.params ? parse(spec.params as unknown as z.ZodType, req.params, 'alamat') : undefined) as Out<P>,
           query: (spec.query ? parse(spec.query as unknown as z.ZodType, req.query, 'pencarian') : undefined) as Out<Q>,
           body: (spec.body ? parse(spec.body as unknown as z.ZodType, req.body, 'kiriman') : undefined) as Out<B>,

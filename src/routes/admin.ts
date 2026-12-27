@@ -173,7 +173,7 @@ export function adminRoutes(api: Api) {
       response: UserDto,
       list: true,
     },
-    async ({ db, query, config }) => {
+    async ({ db, query, config, baseUrl }) => {
       const where = and(
         query.role ? eq(users.role, query.role) : undefined,
         query.verificationStatus ? eq(users.verificationStatus, query.verificationStatus) : undefined,
@@ -182,7 +182,7 @@ export function adminRoutes(api: Api) {
         db.select().from(users).where(where).orderBy(desc(users.createdAt)).limit(pageOf(query).limit).offset(pageOf(query).offset),
         db.$count(users, where),
       ]);
-      return listResult(rows.map((u) => userDto(u, config.demoMode)), query, total);
+      return listResult(rows.map((u) => userDto(u, config.demoMode, baseUrl)), query, total);
     },
   );
 
@@ -208,12 +208,12 @@ export function adminRoutes(api: Api) {
           .nullable(),
       }),
     },
-    async ({ db, params, config }) => {
+    async ({ db, params, config, baseUrl }) => {
       const [u] = await db.select().from(users).where(eq(users.id, params.id)).limit(1);
       if (!u) throw notFound('Pengguna');
       return {
         data: {
-          ...userDto(u, config.demoMode),
+          ...userDto(u, config.demoMode, baseUrl),
           verification: u.verificationSubmittedAt
             ? {
                 idNumberMasked: maskTail(u.idNumberLast4, 16),
@@ -241,7 +241,7 @@ export function adminRoutes(api: Api) {
       body: Decision,
       response: UserDto,
     },
-    async ({ db, params, body, config }) => {
+    async ({ db, params, body, config, baseUrl }) => {
       const row = await db.transaction(async (tx) => {
         const [updated] = await tx
           .update(users)
@@ -259,6 +259,7 @@ export function adminRoutes(api: Api) {
         await notify(
           tx,
           updated.id,
+          'security',
           body.approve ? 'Akun Anda terverifikasi' : 'Verifikasi belum lolos',
           body.approve
             ? 'Selamat, data Anda sudah diperiksa. Anda bisa mengajukan lahan.'
@@ -267,7 +268,7 @@ export function adminRoutes(api: Api) {
         );
         return updated;
       });
-      return { data: userDto(row, config.demoMode) };
+      return { data: userDto(row, config.demoMode, baseUrl) };
     },
   );
 
@@ -319,6 +320,7 @@ export function adminRoutes(api: Api) {
         await notify(
           tx,
           updated.ownerId,
+          'reports',
           body.approve ? 'Lahan lolos verifikasi' : 'Lahan belum lolos',
           body.approve
             ? `Lahan "${updated.name}" sudah lolos. Admin akan menyiapkan paket tanam.`
@@ -457,6 +459,7 @@ export function adminRoutes(api: Api) {
           await notify(
             tx,
             pkg.reservedForUserId,
+            'reports',
             'Paket khusus untuk lahan Anda sudah siap',
             `"${pkg.title}" sudah bisa dipesan di menu Tanam.`,
             `/packages/${pkg.id}`,
@@ -541,7 +544,7 @@ export function adminRoutes(api: Api) {
           .insert(tasks)
           .values({ ...body, farmerId: found.farmerId })
           .returning();
-        await notify(tx, found.farmerId, 'Tugas baru', body.title, `/tasks/${task!.id}`);
+        await notify(tx, found.farmerId, 'reports', 'Tugas baru', body.title, `/tasks/${task!.id}`);
         return task!;
       });
       const [dto] = await loadTasks(db, [row]);

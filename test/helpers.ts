@@ -19,7 +19,11 @@ export interface TestCtx {
   db: Db;
   config: Config;
   close: () => Promise<void>;
-  call: <T = any>(method: 'GET' | 'POST' | 'PATCH', url: string, opts?: { token?: string; body?: unknown }) => Promise<Res<T>>;
+  call: <T = any>(
+    method: 'GET' | 'POST' | 'PATCH' | 'DELETE',
+    url: string,
+    opts?: { token?: string; body?: unknown; userAgent?: string },
+  ) => Promise<Res<T>>;
   upload: (token: string, file: Buffer, visibility?: 'PUBLIC' | 'PRIVATE') => Promise<Res>;
   register: (role: 'INVESTOR' | 'FARMER' | 'BUYER', name?: string) => Promise<Session>;
   admin: () => Promise<Session>;
@@ -51,7 +55,10 @@ export async function makeCtx(overrides: Partial<Config> = {}, extra: { mailer?:
     const res = await app.inject({
       method,
       url: `/v1${url}`,
-      headers: opts.token ? { authorization: `Bearer ${opts.token}` } : {},
+      headers: {
+        ...(opts.token ? { authorization: `Bearer ${opts.token}` } : {}),
+        ...(opts.userAgent ? { 'user-agent': opts.userAgent } : {}),
+      },
       ...(opts.body !== undefined ? { payload: opts.body as object } : {}),
     });
     let body: unknown;

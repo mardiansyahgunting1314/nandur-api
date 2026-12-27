@@ -42,7 +42,7 @@ async function usersById(db: Db, ids: string[]) {
   return ids.length ? toMap(await db.select().from(users).where(inArray(users.id, ids))) : new Map<string, UserRow>();
 }
 
-export function userDto(u: UserRow, demoMode: boolean) {
+export function userDto(u: UserRow, demoMode: boolean, baseUrl: string) {
   return {
     id: u.id,
     name: u.name,
@@ -51,6 +51,9 @@ export function userDto(u: UserRow, demoMode: boolean) {
     role: u.role,
     verificationStatus: u.verificationStatus,
     createdAt: iso(u.createdAt),
+    avatarUrl: u.avatarUploadId ? uploadUrl(baseUrl, u.avatarUploadId) : null,
+    address: u.address,
+    isDemo: u.isDemo,
     ...(demoMode && u.isDemo ? { demo: true as const } : {}),
   };
 }

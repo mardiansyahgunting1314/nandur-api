@@ -50,6 +50,7 @@ export async function createHarvest(
       await notify(
         tx,
         p.investorId,
+        'market',
         'Pohon Anda dipanen',
         `Panen ${input.quantity} ${input.unit} dari ${pkg.title} sudah dicatat dan akan dijual di Pasar.`,
         `/investments/${p.id}`,
@@ -126,6 +127,7 @@ export async function createOrder(
     await notify(
       tx,
       taken.sellerId,
+      'market',
       'Pesanan baru',
       `${buyer.name} memesan ${input.quantity} dari "${taken.title}" senilai ${rupiah(total)}.`,
       `/orders/${order!.id}`,
@@ -167,6 +169,7 @@ async function sellerStep(
     await notify(
       tx,
       o.buyerId,
+      'market',
       to === 'CONFIRMED' ? 'Pesanan dikonfirmasi' : 'Pesanan dikirim',
       to === 'CONFIRMED'
         ? 'Penjual sudah menerima pesanan Anda dan sedang menyiapkannya.'
@@ -199,7 +202,7 @@ export async function cancelOrder(db: Db, user: UserRow, orderId: string): Promi
       })
       .where(eq(listings.id, o.listingId));
     const other = user.id === o.buyerId ? o.sellerId : o.buyerId;
-    await notify(tx, other, 'Pesanan dibatalkan', 'Pesanan dibatalkan dan stok sudah dikembalikan.', `/orders/${o.id}`);
+    await notify(tx, other, 'market', 'Pesanan dibatalkan', 'Pesanan dibatalkan dan stok sudah dikembalikan.', `/orders/${o.id}`);
     return row;
   });
 }
@@ -279,12 +282,13 @@ export async function completeOrder(db: Db, buyer: UserRow, orderId: string): Pr
       await notify(
         tx,
         i.investorId,
+        'funds',
         'Bagi hasil diterima',
         `Anda menerima ${rupiah(i.amount)} dari ${label}.`,
         `/investments/${i.investmentId}`,
       );
     }
-    await notify(tx, o.sellerId, 'Pesanan selesai', `Bagian Anda ${rupiah(split.farmer)} dari ${label}.`, `/orders/${o.id}`);
+    await notify(tx, o.sellerId, 'funds', 'Pesanan selesai', `Bagian Anda ${rupiah(split.farmer)} dari ${label}.`, `/orders/${o.id}`);
 
     // Investasi selesai bila seluruh stok semua panennya sudah terjual dan semua pesanannya selesai.
     for (const p of participants) {
@@ -310,6 +314,7 @@ export async function completeOrder(db: Db, buyer: UserRow, orderId: string): Pr
         await notify(
           tx,
           p.investorId,
+          'funds',
           'Investasi selesai',
           `Seluruh hasil panen ${p.code} sudah terjual dan dibagi.`,
           `/investments/${p.investmentId}`,

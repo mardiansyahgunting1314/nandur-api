@@ -93,6 +93,9 @@ export const UserDto = z.object({
   role: z.enum(ROLES),
   verificationStatus: z.enum(VERIFICATION_STATUSES),
   createdAt: iso,
+  avatarUrl: z.string().nullable(),
+  address: z.string().nullable(),
+  isDemo: z.boolean().describe('Akun contoh bersama: kata sandi dan sesi orang lain tidak bisa diubah'),
   demo: z.literal(true).optional().describe('Hanya ada pada akun contoh saat DEMO_MODE'),
 });
 

@@ -4,7 +4,8 @@ Postgres (atau PGlite saat pengembangan). Sumber kebenaran: `src/db/schema.ts`; 
 
 ```mermaid
 erDiagram
-  users ||--o{ refresh_tokens : "punya sesi"
+  users ||--o{ sessions : "perangkat yang masuk"
+  sessions ||--o{ refresh_tokens : "rangkaian token"
   users ||--o{ password_reset_codes : "minta atur ulang sandi"
   users ||--o{ uploads : "mengunggah"
   users ||--o{ lands : "memiliki"
@@ -47,12 +48,26 @@ erDiagram
     text bank_holder
     uuid ktp_upload_id
     boolean is_demo "hanya diisi seed"
+    text address
+    uuid avatar_upload_id "gambar PUBLIC milik sendiri"
+    boolean notify_reports "bawaan true"
+    boolean notify_funds "bawaan true"
+    boolean notify_market "bawaan true"
     timestamptz created_at
+  }
+  sessions {
+    uuid id PK "sama dengan family_id"
+    uuid user_id FK
+    text device "ringkasan User-Agent; IP tidak disimpan"
+    timestamptz created_at
+    timestamptz last_used_at
+    timestamptz expires_at
+    timestamptz revoked_at "dicabut: akses langsung ditolak"
   }
   refresh_tokens {
     uuid id PK
     uuid user_id FK
-    uuid family_id "rangkaian rotasi"
+    uuid family_id "id sesi (sessions.id)"
     text token_hash UK "sha256"
     timestamptz expires_at
     timestamptz used_at
@@ -260,6 +275,15 @@ Ditambahkan oleh migrasi `0001_password_reset.sql` (hanya menambah tabel; data l
 - Kode baru menandai semua kode lama pengguna itu sebagai terpakai (`used_at`), jadi paling banyak satu kode aktif.
 - Tiap percobaan menaikkan `attempts` dengan satu `UPDATE ... WHERE attempts < 5` sebelum kode dibandingkan, sehingga tebakan bersamaan tidak bisa melewati batas.
 - Baris yang kedaluwarsa lebih dari sehari dihapus saat ada permintaan kode baru.
+
+## Sesi masuk (`sessions`) dan profil
+
+Ditambahkan oleh migrasi `0002_profile_sessions.sql`: tabel `sessions`, lima kolom baru di `users` (semuanya boleh kosong atau punya nilai bawaan), dan satu pengisian data.
+
+- Satu sesi = satu rangkaian refresh token; `sessions.id` sama dengan `refresh_tokens.family_id`. Access token membawa id ini (`sid`), dan tiap permintaan memeriksa `revoked_at`.
+- Migrasi mengisi satu baris `sessions` untuk tiap rangkaian token yang sudah ada (perangkat "Perangkat tidak dikenal"), sehingga pengguna yang sedang masuk tidak terlempar. Rangkaian tanpa token aktif ditandai dicabut.
+- Mencabut sesi juga mencabut semua refresh token rangkaiannya, dalam satu fungsi (`src/services/sessions.ts`).
+- Preferensi notifikasi disimpan sebagai tiga kolom boolean di `users`; `notify()` memeriksanya sebelum menulis ke `notifications`.
 
 ## Mengubah skema
 
