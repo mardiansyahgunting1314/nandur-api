@@ -144,6 +144,5 @@ Tes memanggil API lewat HTTP (`inject`) dan mencakup alur utuh dari daftar sampa
 Ditunda sampai setelah demo:
 
 - `Dockerfile` dan `docker-compose.yml` (Postgres opsional).
-- CI GitHub Actions (typecheck, lint, test).
 - Tes pada Postgres sungguhan dan tes kasus tepi yang lebih lengkap.
 - Payment gateway, e-KYC, tanda tangan elektronik, notifikasi push, lelang, rating petani (fase berikutnya di `docs/PRODUK.md`).
