@@ -1,0 +1,500 @@
+[
+  {
+    "category": "PUPUK",
+    "name": "Pupuk kandang atau kompos matang",
+    "purpose": "Menambah bahan organik tanah.",
+    "benefit": "Tanah lebih gembur, mampu menyimpan air, dan akar tumbuh baik.",
+    "dosage": "Umumnya sekitar 5 sampai 20 kg per lubang tanam; pohon dewasa bisa diberi lebih banyak. Sesuaikan dengan hasil uji tanah dan anjuran penyuluh.",
+    "method": "Campur dengan tanah galian di lubang tanam, atau benamkan melingkar di bawah tajuk. Jangan pakai kotoran yang masih panas atau berbau menyengat.",
+    "timing": "2 sampai 4 minggu sebelum tanam, lalu setahun sekali di awal musim hujan.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PUPUK",
+    "name": "NPK majemuk",
+    "purpose": "Memberi nitrogen, fosfor, dan kalium sekaligus.",
+    "benefit": "Mempercepat pertumbuhan batang, daun, dan akar.",
+    "dosage": "Sesuaikan dengan hasil uji tanah dan anjuran penyuluh. Takaran berbeda menurut umur dan jenis pohon; ikuti juga petunjuk pada karung.",
+    "method": "Tabur dalam parit dangkal melingkar di bawah ujung tajuk, lalu tutup tanah. Jangan menempel di batang.",
+    "timing": "Awal dan akhir musim hujan, saat tanah lembap.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PUPUK",
+    "name": "Urea",
+    "purpose": "Menambah nitrogen.",
+    "benefit": "Daun lebih hijau dan pertumbuhan muda lebih cepat.",
+    "dosage": "Sesuaikan dengan hasil uji tanah dan anjuran penyuluh. Berikan sedikit-sedikit; berlebihan membuat tanaman lemah dan mudah sakit.",
+    "method": "Benamkan dalam parit dangkal lalu tutup tanah agar tidak menguap.",
+    "timing": "Saat tanah lembap, pada masa pertumbuhan daun.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PUPUK",
+    "name": "Pupuk fosfat (SP-36 atau fosfat alam)",
+    "purpose": "Menambah fosfor.",
+    "benefit": "Memperkuat akar tanaman muda dan membantu pembungaan.",
+    "dosage": "Sesuaikan dengan hasil uji tanah dan anjuran penyuluh.",
+    "method": "Masukkan ke lubang tanam dan campur tanah, atau benamkan di sekitar tajuk.",
+    "timing": "Saat tanam dan sekali setahun bila perlu.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PUPUK",
+    "name": "Kalium klorida (KCl)",
+    "purpose": "Menambah kalium.",
+    "benefit": "Membantu pengisian buah dan tandan serta ketahanan terhadap kering.",
+    "dosage": "Sesuaikan dengan hasil uji tanah dan anjuran penyuluh. Untuk durian, tanyakan penyuluh sebelum memakai pupuk berklorida; kalium sulfat bisa menjadi pilihan.",
+    "method": "Tabur melingkar di bawah tajuk lalu tutup tanah.",
+    "timing": "Sebelum berbunga dan saat pembesaran buah atau tandan.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "sawit",
+      "karet",
+      "durian",
+      "kelengkeng",
+      "alpukat"
+    ]
+  },
+  {
+    "category": "SUPLEMEN",
+    "name": "Kapur dolomit",
+    "purpose": "Menaikkan pH tanah yang terlalu masam serta menambah kalsium dan magnesium.",
+    "benefit": "Hara lebih mudah diserap akar.",
+    "dosage": "Takaran ditentukan dari uji pH tanah. Jangan dipakai bila pH sudah cukup.",
+    "method": "Campur merata dengan tanah. Jangan diberikan bersamaan dengan urea. Pakai masker dan sarung tangan.",
+    "timing": "2 sampai 4 minggu sebelum tanam atau sebelum pemupukan.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "durian",
+      "kelengkeng",
+      "alpukat"
+    ]
+  },
+  {
+    "category": "SUPLEMEN",
+    "name": "Mikoriza",
+    "purpose": "Membantu akar menyerap air dan fosfor dengan bantuan jamur baik.",
+    "benefit": "Bibit lebih kuat di tanah miskin dan saat kering.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah.",
+    "method": "Tempelkan pada akar di lubang tanam atau campur pada media bibit.",
+    "timing": "Saat pembibitan atau saat tanam.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "SUPLEMEN",
+    "name": "Pupuk hayati Rhizobium",
+    "purpose": "Membantu akar pohon polong-polongan mengikat nitrogen dari udara.",
+    "benefit": "Menghemat pupuk nitrogen dan menyehatkan bibit.",
+    "dosage": "Ikuti takaran pada label kemasan.",
+    "method": "Campurkan pada benih atau media bibit; simpan di tempat teduh.",
+    "timing": "Saat pembibitan.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "sengon",
+      "akasia"
+    ]
+  },
+  {
+    "category": "SUPLEMEN",
+    "name": "Pupuk mikro (boron, seng, tembaga, magnesium)",
+    "purpose": "Menutup kekurangan hara yang dibutuhkan sedikit.",
+    "benefit": "Mencegah pucuk mati, daun menguning, dan bunga atau buah gagal.",
+    "dosage": "Beri hanya bila ada gejala atau hasil uji. Ikuti takaran label karena kelebihan boron bersifat racun.",
+    "method": "Siram ke tanah atau semprot ke daun sesuai label. Pakai sarung tangan, masker, pelindung mata, baju lengan panjang, dan sepatu bot.",
+    "timing": "Saat gejala muncul atau menjelang berbunga.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "HERBISIDA",
+    "name": "Herbisida glifosat",
+    "purpose": "Mematikan gulma sampai ke akar, termasuk alang-alang.",
+    "benefit": "Mengurangi saingan air dan hara bagi pohon.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah. Gunakan hanya produk terdaftar di Kementerian Pertanian dan yang labelnya mencantumkan tanaman serta sasaran yang sesuai.",
+    "method": "Semprot hanya pada gulma dengan corong pelindung; jangan kena daun, batang muda, atau sumber air. Pakai sarung tangan, masker, pelindung mata, baju lengan panjang, dan sepatu bot.",
+    "timing": "Saat gulma tumbuh aktif, cuaca cerah, dan tidak berangin.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "HERBISIDA",
+    "name": "Herbisida metil metsulfuron",
+    "purpose": "Mengendalikan gulma berdaun lebar dan sebagian anakan berkayu.",
+    "benefit": "Membersihkan piringan pohon sawit dan karet.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah. Gunakan hanya produk terdaftar di Kementerian Pertanian dan yang labelnya mencantumkan tanaman serta sasaran yang sesuai.",
+    "method": "Semprot terarah pada gulma; hindari tajuk pohon dan aliran air. Pakai sarung tangan, masker, pelindung mata, baju lengan panjang, dan sepatu bot.",
+    "timing": "Saat gulma masih muda dan tumbuh aktif.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PESTISIDA",
+    "name": "Beauveria bassiana",
+    "purpose": "Jamur baik untuk mengendalikan ulat, kutu, dan kumbang.",
+    "benefit": "Pilihan hayati yang lebih aman bagi petani dan serangga berguna.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah.",
+    "method": "Semprotkan ke bagian yang diserang, termasuk bawah daun. Tetap pakai masker dan sarung tangan.",
+    "timing": "Sore hari saat lembap, sejak hama mulai terlihat.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PESTISIDA",
+    "name": "Metarhizium anisopliae",
+    "purpose": "Jamur baik untuk larva kumbang dan rayap.",
+    "benefit": "Menekan hama di tanah dan tumpukan bahan lapuk.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah.",
+    "method": "Tabur pada tempat berkembang biak hama atau sekitar pangkal pohon. Pakai masker dan sarung tangan.",
+    "timing": "Saat tanah lembap, sebelum serangan meluas.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "sawit",
+      "karet",
+      "jati",
+      "sengon",
+      "akasia",
+      "eukaliptus"
+    ]
+  },
+  {
+    "category": "PESTISIDA",
+    "name": "Ekstrak mimba (azadirachtin)",
+    "purpose": "Mengusir dan mengganggu pertumbuhan hama pemakan daun dan penghisap.",
+    "benefit": "Pilihan nabati untuk serangan ringan.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah. Gunakan hanya produk terdaftar di Kementerian Pertanian dan yang labelnya mencantumkan tanaman serta sasaran yang sesuai.",
+    "method": "Semprot merata pada daun. Pakai sarung tangan, masker, pelindung mata, baju lengan panjang, dan sepatu bot.",
+    "timing": "Pagi atau sore hari, diulang sesuai label bila hama masih ada.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PESTISIDA",
+    "name": "Insektisida abamektin",
+    "purpose": "Mengendalikan tungau dan sebagian ulat bila cara hayati belum cukup.",
+    "benefit": "Menekan serangan yang sudah mengganggu pertumbuhan atau buah.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah. Gunakan hanya produk terdaftar di Kementerian Pertanian dan yang labelnya mencantumkan tanaman serta sasaran yang sesuai.",
+    "method": "Semprot pada bagian yang diserang; beracun bagi lebah dan ikan, jadi hindari saat pohon berbunga dan dekat air. Patuhi jarak waktu sebelum panen. Pakai sarung tangan, masker, pelindung mata, baju lengan panjang, dan sepatu bot.",
+    "timing": "Hanya saat hama benar-benar merugikan.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "durian",
+      "kelengkeng",
+      "alpukat"
+    ]
+  },
+  {
+    "category": "PESTISIDA",
+    "name": "Perangkap lalat buah (metil eugenol) dan pembungkus buah",
+    "purpose": "Menangkap lalat buah jantan dan melindungi buah.",
+    "benefit": "Buah busuk dan berulat berkurang tanpa menyemprot buah.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah.",
+    "method": "Gantung perangkap di tepi kebun dan bungkus buah muda. Pakai sarung tangan saat mengisi atraktan.",
+    "timing": "Sejak buah masih muda sampai panen.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "durian",
+      "kelengkeng",
+      "alpukat"
+    ]
+  },
+  {
+    "category": "PESTISIDA",
+    "name": "Feromon perangkap kumbang tanduk",
+    "purpose": "Menarik dan menangkap kumbang tanduk.",
+    "benefit": "Mengurangi kerusakan pucuk sawit muda.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah.",
+    "method": "Pasang feromon pada ember perangkap dan bersihkan sarang larva di sekitar kebun. Pakai sarung tangan.",
+    "timing": "Terutama pada tanaman muda dan saat peremajaan.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "sawit"
+    ]
+  },
+  {
+    "category": "FUNGISIDA",
+    "name": "Trichoderma",
+    "purpose": "Jamur baik yang menekan jamur penyebab busuk akar.",
+    "benefit": "Membantu mencegah jamur akar putih, Ganoderma, dan busuk akar.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah. Tidak menyembuhkan pohon yang sudah parah.",
+    "method": "Campur dengan kompos lalu benamkan di lubang tanam atau sekitar leher akar. Pakai masker dan sarung tangan.",
+    "timing": "Saat tanam dan diulang berkala saat tanah lembap.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "FUNGISIDA",
+    "name": "Fungisida mankozeb",
+    "purpose": "Mencegah bercak daun, antraknosa, dan busuk buah.",
+    "benefit": "Melindungi daun dan bunga muda dari infeksi.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah. Gunakan hanya produk terdaftar di Kementerian Pertanian dan yang labelnya mencantumkan tanaman serta sasaran yang sesuai.",
+    "method": "Semprot merata sebagai pencegahan. Patuhi jarak waktu sebelum panen. Pakai sarung tangan, masker, pelindung mata, baju lengan panjang, dan sepatu bot.",
+    "timing": "Saat musim lembap atau gejala awal muncul.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "karet",
+      "jati"
+    ]
+  },
+  {
+    "category": "FUNGISIDA",
+    "name": "Fungisida tembaga hidroksida",
+    "purpose": "Mengendalikan penyakit batang dan daun oleh jamur serta sebagian bakteri.",
+    "benefit": "Menutup luka batang agar tidak mudah terinfeksi.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah. Gunakan hanya produk terdaftar di Kementerian Pertanian dan yang labelnya mencantumkan tanaman serta sasaran yang sesuai.",
+    "method": "Semprot, atau oleskan pada luka setelah bagian sakit dibuang, bila label mengizinkan. Pakai sarung tangan, masker, pelindung mata, baju lengan panjang, dan sepatu bot.",
+    "timing": "Setelah pemangkasan atau saat gejala awal muncul.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "durian",
+      "alpukat",
+      "sengon",
+      "karet",
+      "akasia",
+      "eukaliptus"
+    ]
+  },
+  {
+    "category": "FUNGISIDA",
+    "name": "Fungisida asam fosfit (fosfonat)",
+    "purpose": "Mengendalikan busuk akar dan kanker batang oleh Phytophthora.",
+    "benefit": "Membantu pohon buah bertahan dari penyakit busuk.",
+    "dosage": "Ikuti takaran pada label kemasan; jangan ditambah. Gunakan hanya produk terdaftar di Kementerian Pertanian dan yang labelnya mencantumkan tanaman serta sasaran yang sesuai.",
+    "method": "Aplikasikan hanya dengan cara yang tertulis di label (siram, semprot, atau infus batang). Pakai sarung tangan, masker, pelindung mata, baju lengan panjang, dan sepatu bot.",
+    "timing": "Saat gejala awal atau sebagai pencegahan di musim hujan.",
+    "priceNote": "Harga bervariasi menurut daerah dan ukuran kemasan; cek di toko pertanian setempat.",
+    "speciesSlugs": [
+      "durian",
+      "alpukat"
+    ]
+  },
+  {
+    "category": "PERAWATAN",
+    "name": "Penjarangan",
+    "purpose": "Menebang sebagian pohon yang kecil, sakit, atau bengkok.",
+    "benefit": "Pohon yang tersisa mendapat cahaya dan hara lebih banyak sehingga batangnya lebih besar.",
+    "dosage": "Jumlah yang ditebang tergantung kerapatan; sering sekitar seperempat sampai separuh pohon tiap kali.",
+    "method": "Tandai dulu pohon terbaik, lalu tebang sisanya dengan arah rebah yang aman. Pakai helm, sarung tangan, pelindung mata, dan sepatu bot.",
+    "timing": "Saat tajuk antarpohon mulai bersentuhan, bervariasi menurut jenis dan jarak tanam.",
+    "priceNote": "Biaya tergantung upah kerja dan kondisi lahan setempat; cek harga lokal.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus"
+    ]
+  },
+  {
+    "category": "PERAWATAN",
+    "name": "Pemangkasan",
+    "purpose": "Membuang cabang bawah, tunas air, dan cabang sakit.",
+    "benefit": "Batang lebih lurus, sedikit mata kayu, tajuk terang, dan panen buah lebih mudah. Pada sawit disebut tunas pelepah.",
+    "dosage": "Jangan membuang daun terlalu banyak; umumnya tidak lebih dari sepertiga tajuk.",
+    "method": "Potong rapi dekat leher cabang dengan alat tajam yang dibersihkan. Pakai sarung tangan dan pelindung mata.",
+    "timing": "Akhir musim kemarau atau setelah panen buah.",
+    "priceNote": "Biaya tergantung upah kerja dan kondisi lahan setempat; cek harga lokal.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PERAWATAN",
+    "name": "Penyiangan",
+    "purpose": "Membersihkan gulma dan tanaman pembelit di sekitar pohon.",
+    "benefit": "Pohon tidak kalah berebut air, cahaya, dan hara.",
+    "dosage": "Bersihkan piringan sekitar 1 sampai 2 meter dari batang.",
+    "method": "Cabut atau babat, lalu hamparkan sisanya sebagai mulsa tanpa menempel ke batang. Pakai sarung tangan dan sepatu bot.",
+    "timing": "Sekitar 2 sampai 4 kali setahun, lebih sering pada dua tahun pertama.",
+    "priceNote": "Biaya tergantung upah kerja dan kondisi lahan setempat; cek harga lokal.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PERAWATAN",
+    "name": "Pemotongan (pohon atau bagian sakit dan mati)",
+    "purpose": "Memotong dan menyingkirkan bagian atau pohon yang sakit, mati, atau patah.",
+    "benefit": "Mencegah hama dan penyakit menular ke pohon sehat.",
+    "dosage": "Sesuai kebutuhan; potong sampai jaringan yang sehat.",
+    "method": "Potong, keluarkan dari kebun, lalu musnahkan dengan cara aman sesuai anjuran penyuluh. Bersihkan alat sebelum dipakai lagi. Pakai sarung tangan dan pelindung mata.",
+    "timing": "Segera setelah gejala ditemukan.",
+    "priceNote": "Biaya tergantung upah kerja dan kondisi lahan setempat; cek harga lokal.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  },
+  {
+    "category": "PERAWATAN",
+    "name": "Mulsa",
+    "purpose": "Menutup tanah di sekitar pohon dengan daun atau jerami.",
+    "benefit": "Tanah tetap lembap dan gulma berkurang.",
+    "dosage": "Lapisan sekitar 5 sampai 10 cm.",
+    "method": "Hamparkan di piringan dan beri jarak dari batang.",
+    "timing": "Menjelang musim kemarau.",
+    "priceNote": "Biaya tergantung upah kerja dan kondisi lahan setempat; cek harga lokal.",
+    "speciesSlugs": [
+      "jati",
+      "sengon",
+      "balsa",
+      "akasia",
+      "eukaliptus",
+      "durian",
+      "kelengkeng",
+      "alpukat",
+      "sawit",
+      "karet"
+    ]
+  }
+]

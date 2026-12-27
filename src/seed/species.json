@@ -1,0 +1,357 @@
+[
+  {
+    "slug": "jati",
+    "name": "Jati",
+    "latinName": "Tectona grandis",
+    "category": "KAYU",
+    "description": "Kayu keras bernilai tinggi dan awet. Cocok di daerah yang punya musim kemarau jelas. Jati unggul bisa ditebang lebih awal dengan batang kecil, sedangkan kayu besar berkualitas perlu puluhan tahun.",
+    "elevationMin": 0,
+    "elevationMax": 1200,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah dalam, subur, cukup kapur, dan air tidak menggenang.",
+    "phMin": 5.0,
+    "phMax": 8.0,
+    "harvestYearsMin": 15,
+    "harvestYearsMax": 80,
+    "productTypes": [
+      "KAYU"
+    ],
+    "yieldPerTree": "Perkiraan 0,2 sampai 1,5 m³ kayu per pohon, sangat tergantung umur tebang, bibit, tanah, dan perawatan.",
+    "marketNote": "Diminati industri mebel, bahan bangunan, dan ukiran. Harga sangat dipengaruhi diameter, kelurusan batang, dan kelengkapan surat asal kayu.",
+    "risks": [
+      "Menunggu panen sangat lama",
+      "Akar busuk bila air menggenang",
+      "Ulat daun dan rayap inger-inger",
+      "Kebakaran saat musim kemarau",
+      "Batang bengkok atau banyak cabang bila tidak dirawat"
+    ],
+    "spacingOptions": [
+      "2x2",
+      "3x3",
+      "4x4",
+      "6x2"
+    ]
+  },
+  {
+    "slug": "sengon",
+    "name": "Sengon",
+    "latinName": "Falcataria moluccana",
+    "category": "KAYU",
+    "description": "Pohon kayu cepat tumbuh yang banyak ditanam petani. Sering ditanam bersama tanaman semusim atau tanaman kebun saat masih muda.",
+    "elevationMin": 0,
+    "elevationMax": 1200,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah gembur, dalam, subur, dan tidak tergenang.",
+    "phMin": 4.5,
+    "phMax": 7.5,
+    "harvestYearsMin": 5,
+    "harvestYearsMax": 15,
+    "productTypes": [
+      "KAYU"
+    ],
+    "yieldPerTree": "Perkiraan 0,2 sampai 1 m³ kayu per pohon, tergantung umur tebang, jarak tanam, dan serangan penyakit.",
+    "marketNote": "Dibutuhkan pabrik kayu lapis, papan, peti kemas, dan bahan bangunan ringan. Cek jarak ke penggergajian atau pabrik karena ongkos angkut sangat berpengaruh.",
+    "risks": [
+      "Penyakit karat tumor",
+      "Hama boktor (penggerek batang)",
+      "Batang dan cabang mudah patah kena angin",
+      "Harga kayu berubah mengikuti permintaan pabrik"
+    ],
+    "spacingOptions": [
+      "2x3",
+      "3x3",
+      "4x4"
+    ]
+  },
+  {
+    "slug": "balsa",
+    "name": "Balsa",
+    "latinName": "Ochroma pyramidale",
+    "category": "KAYU",
+    "description": "Kayu sangat ringan yang tumbuh sangat cepat. Perlu sinar matahari penuh, bebas gulma, dan dipanen tepat waktu karena kayu yang terlalu tua turun mutunya.",
+    "elevationMin": 0,
+    "elevationMax": 1200,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah gembur, subur, dan air cepat mengalir.",
+    "phMin": 5.0,
+    "phMax": 7.5,
+    "harvestYearsMin": 3,
+    "harvestYearsMax": 7,
+    "productTypes": [
+      "KAYU"
+    ],
+    "yieldPerTree": "Perkiraan 0,1 sampai 0,5 m³ kayu per pohon pada umur tebang, tergantung bibit, kesuburan, dan perawatan.",
+    "marketNote": "Pembelinya khusus, misalnya industri bahan inti komposit dan kerajinan. Pastikan ada pembeli atau pabrik terdekat sebelum menanam.",
+    "risks": [
+      "Pembeli terbatas",
+      "Akar busuk di tanah tergenang",
+      "Batang mudah rusak oleh angin dan luka",
+      "Mutu kayu turun bila terlambat dipanen",
+      "Kalah tumbuh bila gulma tidak dikendalikan"
+    ],
+    "spacingOptions": [
+      "3x3",
+      "4x4",
+      "6x2"
+    ]
+  },
+  {
+    "slug": "akasia",
+    "name": "Akasia Mangium",
+    "latinName": "Acacia mangium",
+    "category": "KAYU",
+    "description": "Pohon cepat tumbuh yang tahan di tanah masam dan kurang subur. Banyak dipakai untuk bubur kertas, juga untuk kayu pertukangan bila dirawat lebih lama.",
+    "elevationMin": 0,
+    "elevationMax": 800,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah masam sampai agak masam, termasuk tanah yang kurang subur, asal air bisa mengalir.",
+    "phMin": 4.5,
+    "phMax": 6.5,
+    "harvestYearsMin": 6,
+    "harvestYearsMax": 20,
+    "productTypes": [
+      "KAYU"
+    ],
+    "yieldPerTree": "Perkiraan 0,1 sampai 0,8 m³ kayu per pohon, tergantung umur tebang, kesuburan, dan penyakit.",
+    "marketNote": "Terutama diserap industri bubur kertas, papan partikel, dan sebagian kayu pertukangan. Pasarnya paling baik di daerah yang dekat pabrik.",
+    "risks": [
+      "Busuk akar oleh Ganoderma",
+      "Layu dan mati akibat jamur Ceratocystis, terutama setelah batang terluka",
+      "Hati kayu mudah lapuk pada pohon tua",
+      "Mudah terbakar saat kemarau"
+    ],
+    "spacingOptions": [
+      "3x2",
+      "3x3",
+      "4x3"
+    ]
+  },
+  {
+    "slug": "eukaliptus",
+    "name": "Eukaliptus Pelita",
+    "latinName": "Eucalyptus pellita",
+    "category": "KAYU",
+    "description": "Pohon cepat tumbuh untuk bubur kertas dan kayu. Banyak dipakai di hutan tanaman sebagai pengganti akasia yang sering sakit.",
+    "elevationMin": 0,
+    "elevationMax": 800,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah yang air cepat mengalir, dari tanah berpasir sampai lempung.",
+    "phMin": 4.0,
+    "phMax": 6.5,
+    "harvestYearsMin": 5,
+    "harvestYearsMax": 15,
+    "productTypes": [
+      "KAYU"
+    ],
+    "yieldPerTree": "Perkiraan 0,1 sampai 0,5 m³ kayu per pohon, tergantung klon, umur tebang, dan perawatan.",
+    "marketNote": "Terutama diserap industri bubur kertas. Sebaiknya ada kemitraan atau pembeli yang jelas di sekitar lokasi.",
+    "risks": [
+      "Penyakit layu bakteri dan hawar daun",
+      "Serangan monyet, ulat, dan kepik penghisap pucuk",
+      "Kalah bersaing dengan gulma saat muda",
+      "Sangat bergantung pada pabrik pembeli"
+    ],
+    "spacingOptions": [
+      "3x2",
+      "3x2.5",
+      "3x3"
+    ]
+  },
+  {
+    "slug": "durian",
+    "name": "Durian",
+    "latinName": "Durio zibethinus",
+    "category": "MULTIGUNA",
+    "description": "Pohon buah bernilai tinggi. Bibit sambung atau okulasi lebih cepat berbuah dan sifat buahnya lebih pasti daripada bibit dari biji.",
+    "elevationMin": 0,
+    "elevationMax": 800,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah dalam, gembur, kaya bahan organik, dan tidak tergenang.",
+    "phMin": 5.0,
+    "phMax": 7.0,
+    "harvestYearsMin": 4,
+    "harvestYearsMax": 10,
+    "productTypes": [
+      "BUAH",
+      "KAYU"
+    ],
+    "yieldPerTree": "Perkiraan 20 sampai 150 kg buah per pohon per tahun setelah dewasa, tergantung umur, varietas, cuaca, dan perawatan.",
+    "marketNote": "Peminat buah durian besar, baik pasar segar maupun olahan. Varietas unggul dan buah matang pohon biasanya lebih dicari; pasokan melimpah saat musim raya.",
+    "risks": [
+      "Busuk akar dan batang oleh Phytophthora",
+      "Penggerek buah dan penggerek batang",
+      "Bunga dan buah muda rontok karena cuaca",
+      "Lama menunggu berbuah"
+    ],
+    "spacingOptions": [
+      "8x8",
+      "10x10",
+      "12x12"
+    ]
+  },
+  {
+    "slug": "kelengkeng",
+    "name": "Kelengkeng",
+    "latinName": "Dimocarpus longan",
+    "category": "MULTIGUNA",
+    "description": "Pohon buah yang di dataran rendah bisa cepat berbuah bila memakai varietas yang sesuai. Sebagian varietas perlu perlakuan khusus agar mau berbunga.",
+    "elevationMin": 0,
+    "elevationMax": 1000,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah lempung berpasir yang gembur, subur, dan tidak tergenang.",
+    "phMin": 5.0,
+    "phMax": 7.0,
+    "harvestYearsMin": 2,
+    "harvestYearsMax": 6,
+    "productTypes": [
+      "BUAH"
+    ],
+    "yieldPerTree": "Perkiraan 10 sampai 150 kg buah per pohon per tahun, tergantung umur, varietas, keberhasilan pembungaan, dan perawatan.",
+    "marketNote": "Permintaan buah segar cukup luas dan bersaing dengan buah impor. Buah manis, berdaging tebal, dan segar lebih disukai.",
+    "risks": [
+      "Gagal berbunga",
+      "Kelelawar dan lalat buah memakan atau merusak buah",
+      "Buah rontok saat kekurangan air",
+      "Pemberi rangsang bunga yang salah takaran dapat merusak pohon"
+    ],
+    "spacingOptions": [
+      "6x6",
+      "8x8",
+      "10x10"
+    ]
+  },
+  {
+    "slug": "alpukat",
+    "name": "Alpukat",
+    "latinName": "Persea americana",
+    "category": "MULTIGUNA",
+    "description": "Pohon buah yang tumbuh di dataran rendah sampai tinggi, tergantung varietas. Akarnya sangat tidak tahan genangan.",
+    "elevationMin": 0,
+    "elevationMax": 2500,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah gembur dan berpori dengan air cepat mengalir.",
+    "phMin": 5.0,
+    "phMax": 6.5,
+    "harvestYearsMin": 3,
+    "harvestYearsMax": 8,
+    "productTypes": [
+      "BUAH"
+    ],
+    "yieldPerTree": "Perkiraan 30 sampai 200 kg buah per pohon per tahun setelah dewasa, tergantung umur, varietas, tinggi tempat, dan perawatan.",
+    "marketNote": "Diminati pasar buah segar, warung jus, dan rumah makan. Buah seragam, mulus, dan varietas unggul lebih mudah dijual.",
+    "risks": [
+      "Busuk akar bila tergenang",
+      "Ulat pemakan daun dan penggerek",
+      "Lalat buah dan penyakit bercak buah",
+      "Cabang mudah patah saat berbuah lebat"
+    ],
+    "spacingOptions": [
+      "8x8",
+      "10x10",
+      "9x12"
+    ]
+  },
+  {
+    "slug": "sawit",
+    "name": "Kelapa Sawit",
+    "latinName": "Elaeis guineensis",
+    "category": "MULTIGUNA",
+    "description": "Tanaman penghasil minyak yang dipanen rutin, biasanya produktif sekitar 25 tahun. Hanya tanam di lahan yang sah, bukan kawasan hutan atau gambut lindung.",
+    "elevationMin": 0,
+    "elevationMax": 900,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah dalam, subur, cukup air, dan drainase baik.",
+    "phMin": 4.0,
+    "phMax": 6.5,
+    "harvestYearsMin": 3,
+    "harvestYearsMax": 4,
+    "productTypes": [
+      "BUAH"
+    ],
+    "yieldPerTree": "Perkiraan 50 sampai 200 kg tandan buah segar per pohon per tahun setelah dewasa, tergantung umur, bibit, curah hujan, dan pemupukan.",
+    "marketNote": "Buah dijual ke pabrik kelapa sawit dan harus cepat diolah setelah dipanen. Pastikan ada pabrik atau pengepul terdekat serta status lahan yang jelas.",
+    "risks": [
+      "Busuk pangkal batang oleh Ganoderma",
+      "Kumbang tanduk dan tikus",
+      "Bibit palsu membuat hasil rendah",
+      "Jauh dari pabrik membuat mutu buah turun",
+      "Biaya pupuk tinggi"
+    ],
+    "spacingOptions": [
+      "8.5x8.5",
+      "9x9"
+    ]
+  },
+  {
+    "slug": "karet",
+    "name": "Karet",
+    "latinName": "Hevea brasiliensis",
+    "category": "MULTIGUNA",
+    "description": "Pohon penghasil getah (lateks) yang disadap rutin, dan kayunya bisa dijual saat peremajaan. Mulai disadap saat lilit batang sudah cukup besar.",
+    "elevationMin": 0,
+    "elevationMax": 700,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH"
+    ],
+    "soil": "Tanah dalam, gembur, agak masam, tidak berkapur, bukan gambut dalam, dan tidak tergenang lama.",
+    "phMin": 4.0,
+    "phMax": 8.0,
+    "harvestYearsMin": 5,
+    "harvestYearsMax": 7,
+    "productTypes": [
+      "LAIN",
+      "KAYU"
+    ],
+    "yieldPerTree": "Perkiraan 2 sampai 5 kg karet kering per pohon per tahun saat produktif, tergantung klon, cara sadap, curah hujan, dan perawatan.",
+    "marketNote": "Getah dijual ke pengepul atau pabrik karet. Harga mengikuti pasar dunia sehingga bisa naik turun; kebersihan dan kadar karet memengaruhi penerimaan.",
+    "risks": [
+      "Jamur akar putih",
+      "Penyakit gugur daun",
+      "Kering alur sadap akibat penyadapan berlebihan",
+      "Hujan mengganggu penyadapan",
+      "Harga getah naik turun"
+    ],
+    "spacingOptions": [
+      "6x3",
+      "6x4",
+      "7x3"
+    ]
+  }
+]
