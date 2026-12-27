@@ -32,7 +32,7 @@ LedgerType DEPOSIT|MANAGEMENT_FEE|RELEASE_TO_FARMER|REFUND|SALE_COMMISSION|PAYOU
 Milestone PLANTING|GROWING|PRE_HARVEST
 
 ## Objek
-User { id, name, email, phone, role, verificationStatus, createdAt }
+User { id, name, email, phone, role, verificationStatus, createdAt, avatarUrl? , address?, isDemo }
 Species { id, slug, name, latinName, category, description, elevationMin, elevationMax, elevationZones[], soil, phMin, phMax, harvestYearsMin, harvestYearsMax, productTypes[], yieldPerTree (teks), marketNote, risks[], spacingOptions[] (mis. "3x3"), imageUrl|null }
 CareItem { id, category, name, purpose, benefit, dosage, method, timing, priceNote, speciesSlugs[] }
 Land { id, ownerId, ownerName, name, purpose, status, province, regency, district, address, areaHa, elevationM, zone, soilType, soilPh|null, lat, lng, access, infrastructure[], existingTrees, photoIds[], documents[{type, uploadId}] (hanya pemilik/admin), rejectionReason|null, createdAt }
@@ -59,7 +59,10 @@ POST /auth/logout {refreshToken} -> 204
 POST /auth/forgot-password {email} -> 202 {sent:true, demoCode?}. Jawaban sama untuk email terdaftar atau tidak. demoCode (6 angka) HANYA saat DEMO_MODE dan email terdaftar. Tanpa DEMO_MODE dan tanpa pengirim email: 503 EMAIL_NOT_CONFIGURED untuk semua email.
 POST /auth/reset-password {email, code, password(min 8)} -> 204. Kode salah/kedaluwarsa/habis percobaan: 400 INVALID_CODE. Kode berlaku 15 menit, 5 percobaan, sekali pakai, disimpan sebagai hash; kode baru membatalkan yang lama; sukses mencabut semua refresh token. Akun demo bersama (demo@nandor.com dan akun contoh ganti peran) -> 409 DEMO_ACCOUNT di kedua endpoint, supaya kata sandi demo tidak berubah.
 POST /auth/change-password {currentPassword, newPassword(min 8), refreshToken?} dengan token -> 204; refresh token lain dicabut (sesi pada refreshToken dipertahankan; tanpa itu semua dicabut); 400 WRONG_PASSWORD; akun demo 409 DEMO_ACCOUNT.
-GET /me ; PATCH /me {name?,phone?}
+GET /me ; PATCH /me {name?, phone?, address?, avatarUploadId?|null}. Foto profil: unggahan PUBLIC milik sendiri berjenis gambar; null menghapus foto.
+GET /me/sessions -> [{id, device, createdAt, lastUsedAt, current}] satu baris per sesi masuk yang masih berlaku. `device` ringkas dari User-Agent ("Chrome di macOS", "Aplikasi NANDUR di Android"); IP tidak disimpan. `current` ditentukan dari sesi pada access token.
+DELETE /me/sessions/:id -> 204 (milik sendiri, selain itu 404) ; POST /me/sessions/revoke-others -> 204. Akses sesi yang dicabut langsung ditolak, tidak menunggu access token habis.
+GET /me/preferences ; PATCH /me/preferences {reports?, funds?, market?} (boolean, bawaan true). Mematikan jenis notifikasi di aplikasi. Notifikasi keamanan (kata sandi diubah) selalu dikirim.
 POST /me/verification {idNumber, bankName, bankAccount, bankHolder, ktpUploadId} (FARMER) -> User; status jadi PENDING
 
 ### Berkas
