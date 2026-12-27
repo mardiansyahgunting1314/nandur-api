@@ -28,7 +28,7 @@ const SessionDto = z.object({
 const PreferencesDto = z.object({ reports: z.boolean(), funds: z.boolean(), market: z.boolean() });
 
 const sharedDemo = () =>
-  new AppError('DEMO_ACCOUNT', 'Akun demo dipakai bersama, jadi perangkat lain tidak bisa dikeluarkan dari sini.');
+  new AppError('DEMO_ACCOUNT', 'Akun ini dipakai bersama, jadi perangkat lain tidak bisa dikeluarkan dari sini.');
 
 export function accountRoutes(api: Api) {
   api.auth(

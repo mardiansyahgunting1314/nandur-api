@@ -73,7 +73,7 @@ export const RESET_MAX_ATTEMPTS = 5;
 const invalidCode = () =>
   new AppError('INVALID_CODE', 'Kode salah atau sudah tidak berlaku. Minta kode baru lalu coba lagi.');
 const demoAccount = () =>
-  new AppError('DEMO_ACCOUNT', 'Kata sandi akun demo tidak bisa diubah. Daftar akun sendiri untuk mencoba fitur ini.');
+  new AppError('DEMO_ACCOUNT', 'Kata sandi akun bersama ini tidak bisa diubah. Daftar akun sendiri untuk memakai fitur ini.');
 const tooMany = () => new AppError('RATE_LIMITED', 'Terlalu banyak percobaan untuk email ini. Tunggu 15 menit lalu coba lagi.');
 
 const DAY = 24 * 3600 * 1000;
@@ -400,7 +400,7 @@ export function authRoutes(api: Api) {
     async (ctx) => {
       const { db, config, user, body, req, baseUrl, sessionId } = ctx;
       if (!config.demoMode) throw notFound('Alamat');
-      if (!user.isDemo) throw forbidden('Hanya akun demo yang bisa berganti peran.');
+      if (!user.isDemo) throw forbidden('Akun ini tidak bisa berganti peran.');
       const [target] = await db
         .select()
         .from(users)
