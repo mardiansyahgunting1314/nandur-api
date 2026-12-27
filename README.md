@@ -100,11 +100,13 @@ src/
   serializers.ts     Baris basis data -> objek kontrak
   db/                schema.ts (Drizzle), client.ts (Postgres atau PGlite)
   lib/               http.ts (rute, auth, validasi), money.ts (semua rumus uang),
-                     crypto.ts (sandi, token, enkripsi), sniff.ts, storage.ts, png.ts
+                     crypto.ts (sandi, token, enkripsi), mailer.ts (antarmuka email),
+                     limiter.ts, sniff.ts, storage.ts, png.ts
   services/          Aturan bisnis dalam transaksi: investments, reports, market
   routes/            auth, uploads, public, lands, investments, farmer, market, admin
   seed/              Data contoh; species.json dan care-items.json adalah isi katalog
-test/                Tes alur utuh, hak akses, uang dan idempotensi, auth dan unggahan
+test/                Tes alur utuh, hak akses, uang dan idempotensi, auth dan unggahan,
+                     kata sandi, serta alur lahan, verifikasi, dan permintaan
 ```
 
 ## Aturan yang dijaga server
@@ -115,6 +117,7 @@ test/                Tes alur utuh, hak akses, uang dan idempotensi, auth dan un
 - **Tidak ada jual berlebih**: slot paket dan stok pasar dikurangi dengan `UPDATE` bersyarat di dalam transaksi, ditambah batasan `CHECK` di basis data.
 - **Idempoten**: bayar, cairkan, dan selesaikan pesanan aman dipanggil dua kali; buku dana punya kunci unik per peristiwa. Laporan petani memakai `clientId` dari perangkat sehingga kiriman ulang saat sinyal buruk tidak menggandakan laporan.
 - **Hak akses per objek**: pengguna hanya bisa membuka lahan, investasi, pohon, laporan, pesanan, dan berkas privat miliknya (atau yang ia kerjakan). Admin tidak bisa mendaftar sendiri.
+- **Kata sandi**: lupa kata sandi memakai kode 6 angka (15 menit, 5 percobaan, sekali pakai, disimpan sebagai HMAC); atur ulang mencabut semua sesi. Kata sandi akun demo tidak bisa diubah.
 - **Data sensitif**: sandi di-hash dengan scrypt. Nomor KTP dan rekening dienkripsi (AES-256-GCM) dan hanya ditampilkan tersamar. Refresh token disimpan sebagai hash, berputar, dan seluruh sesi dicabut bila token lama dipakai ulang.
 - **Unggahan**: JPG, PNG, WEBP, PDF sampai 8 MB; jenis dikenali dari isi berkas, bukan dari nama. Berkas disajikan dengan `nosniff` dan CSP `sandbox`.
 - **Zona ketinggian lahan** ditentukan server dari `elevationM`: RENDAH di bawah 400 m, MENENGAH 400 sampai di bawah 700 m, TINGGI 700 m ke atas.
@@ -125,7 +128,7 @@ test/                Tes alur utuh, hak akses, uang dan idempotensi, auth dan un
 npm test
 ```
 
-Tes memanggil API lewat HTTP (`inject`) dan mencakup alur utuh dari daftar sampai bagi hasil, hak akses antar pengguna, pemesanan bersamaan, bayar/cairkan/selesai ganda, token, mode demo, dan unggahan. Berkas tes berjalan paralel (paling banyak 3 pekerja) dengan basis data dalam memori masing-masing.
+Tes memanggil API lewat HTTP (`inject`) dan mencakup alur utuh dari daftar sampai bagi hasil, hak akses antar pengguna, pemesanan bersamaan, bayar/cairkan/selesai ganda, token, mode demo, dan unggahan. Berkas tes berjalan paralel (paling banyak 2 pekerja) dengan basis data dalam memori masing-masing.
 
 ## Batasan yang perlu diketahui
 
@@ -136,7 +139,9 @@ Tes memanggil API lewat HTTP (`inject`) dan mencakup alur utuh dari daftar sampa
 - Kode sudah memakai kunci baris dan pembaruan bersyarat untuk Postgres, tetapi tes hanya berjalan di PGlite; **belum diuji pada Postgres sungguhan**.
 - Jumlah panen, stok, dan pesanan berupa bilangan bulat (misalnya kg atau m3 utuh).
 - Status pohon `SICK`, `DEAD`, `HARVESTED`, status permintaan `MATCHED`, status penawaran `CLOSED`, dan catatan dana `REFUND` sudah ada di skema tetapi belum punya endpoint yang mengubahnya.
-- Notifikasi hanya tersimpan di basis data (belum ada push atau email). Reset sandi dan verifikasi email belum ada.
+- Notifikasi hanya tersimpan di basis data (belum ada push). Verifikasi email saat daftar belum ada.
+- **Belum ada layanan email.** Lupa kata sandi sudah lengkap, tetapi kodenya hanya bisa diterima di mode demo (`demoCode` di jawaban). Di luar mode demo endpoint itu menjawab 503 sampai sebuah pengirim email dipasang lewat antarmuka `Mailer` (`src/lib/mailer.ts`, diberikan ke `buildApp`).
+- Batas per email untuk lupa kata sandi disimpan di memori satu proses; untuk banyak proses perlu penyimpanan bersama.
 - Berkas unggahan disimpan di disk lokal (`DATA_DIR/uploads`), belum di penyimpanan objek.
 
 ## Belum dikerjakan

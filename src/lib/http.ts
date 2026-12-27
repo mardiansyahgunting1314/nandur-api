@@ -7,12 +7,18 @@ import type { Db } from '../db/client.js';
 import { users, type UserRow } from '../db/schema.js';
 import { verifyAccessToken } from './crypto.js';
 import { forbidden, unauthenticated, validation } from './errors.js';
+import type { KeyedLimiter } from './limiter.js';
+import type { Mailer } from './mailer.js';
 import type { Storage } from './storage.js';
 
 export interface Deps {
   db: Db;
   config: Config;
   storage: Storage;
+  /** Pengirim email; `null` berarti belum dipasang. */
+  mailer: Mailer | null;
+  /** Pembatas per email: permintaan kode dan percobaan atur ulang kata sandi. */
+  resetLimiter: { forgot: KeyedLimiter; reset: KeyedLimiter };
 }
 
 export interface Meta {

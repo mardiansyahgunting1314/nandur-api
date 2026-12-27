@@ -1,21 +1,24 @@
 import { randomUUID } from 'node:crypto';
-import { and, desc, eq, isNull } from 'drizzle-orm';
+import { and, desc, eq, gt, isNull, lt, ne, sql } from 'drizzle-orm';
 import { z } from 'zod';
 import { AuthResultDto, NotificationDto, ROLES, UserDto } from '../contract.js';
 import type { Db } from '../db/client.js';
-import { notifications, refreshTokens, users, type UserRow } from '../db/schema.js';
+import { notifications, passwordResetCodes, refreshTokens, users, type UserRow } from '../db/schema.js';
 import {
   encryptField,
   hashPassword,
+  hashResetCode,
   newOpaqueToken,
+  newResetCode,
+  safeEqualHex,
   sha256,
   signAccessToken,
   verifyPassword,
 } from '../lib/crypto.js';
-import { conflict, forbidden, invalidState, notFound, unauthenticated } from '../lib/errors.js';
+import { AppError, conflict, forbidden, invalidState, notFound, unauthenticated } from '../lib/errors.js';
 import { IdParams, PageQuery, listResult, pageOf, type Api, type Deps } from '../lib/http.js';
 import { notificationDto, userDto } from '../serializers.js';
-import { claimUploads } from '../services/common.js';
+import { claimUploads, notify } from '../services/common.js';
 
 const name = z.string().trim().min(2).max(100);
 const phone = z
@@ -44,6 +47,33 @@ const VerificationBody = z.object({
   bankHolder: z.string().trim().min(2).max(100),
   ktpUploadId: z.uuid(),
 });
+
+const password = z.string().min(8).max(200);
+const ForgotBody = z.object({ email });
+const ResetBody = z.object({
+  email,
+  code: z.union([z.string(), z.number()]).transform((v) => String(v).trim()),
+  password,
+});
+const ChangePasswordBody = z.object({
+  currentPassword: z.string().min(1).max(200),
+  newPassword: password,
+  refreshToken: z
+    .string()
+    .min(10)
+    .max(500)
+    .optional()
+    .describe('Opsional: refresh token sesi ini, supaya sesi ini tidak ikut dicabut'),
+});
+
+export const RESET_CODE_TTL_MS = 15 * 60 * 1000;
+export const RESET_MAX_ATTEMPTS = 5;
+
+const invalidCode = () =>
+  new AppError('INVALID_CODE', 'Kode salah atau sudah tidak berlaku. Minta kode baru lalu coba lagi.');
+const demoAccount = () =>
+  new AppError('DEMO_ACCOUNT', 'Kata sandi akun demo tidak bisa diubah. Daftar akun sendiri untuk mencoba fitur ini.');
+const tooMany = () => new AppError('RATE_LIMITED', 'Terlalu banyak percobaan untuk email ini. Tunggu 15 menit lalu coba lagi.');
 
 const DAY = 24 * 3600 * 1000;
 
@@ -174,6 +204,153 @@ export function authRoutes(api: Api) {
           .set({ revokedAt: new Date() })
           .where(and(eq(refreshTokens.familyId, row.familyId), isNull(refreshTokens.revokedAt)));
       }
+    },
+  );
+
+  api.open(
+    {
+      method: 'POST',
+      url: '/auth/forgot-password',
+      tag: 'Auth',
+      summary:
+        'Minta kode atur ulang kata sandi (6 angka, 15 menit). Jawaban 202 sama untuk email terdaftar atau tidak; demoCode hanya saat DEMO_MODE',
+      body: ForgotBody,
+      response: z.object({ sent: z.literal(true), demoCode: z.string().optional() }),
+      strictRateLimit: true,
+    },
+    async ({ db, config, mailer, resetLimiter, body, req }) => {
+      if (!config.demoMode && !mailer) {
+        throw new AppError(
+          'EMAIL_NOT_CONFIGURED',
+          'Pengiriman email belum dipasang di server ini, jadi kode belum bisa dikirim. Hubungi admin NANDUR.',
+        );
+      }
+      const [user] = await db.select().from(users).where(eq(users.email, body.email)).limit(1);
+      if (user?.isDemo) throw demoAccount();
+      // Batas per email berlaku sama untuk email terdaftar maupun tidak.
+      if (!resetLimiter.forgot.hit(body.email)) throw tooMany();
+      if (!user) return { status: 202, data: { sent: true } };
+
+      const code = newResetCode();
+      const expiresAt = new Date(Date.now() + RESET_CODE_TTL_MS);
+      await db.transaction(async (tx) => {
+        // Kode baru membatalkan kode lama.
+        await tx
+          .update(passwordResetCodes)
+          .set({ usedAt: new Date() })
+          .where(and(eq(passwordResetCodes.userId, user.id), isNull(passwordResetCodes.usedAt)));
+        await tx.insert(passwordResetCodes).values({
+          userId: user.id,
+          codeHash: hashResetCode(config.dataEncryptionKey, user.id, code),
+          expiresAt,
+        });
+        // Bersih-bersih kode yang sudah lama kedaluwarsa.
+        await tx.delete(passwordResetCodes).where(lt(passwordResetCodes.expiresAt, new Date(Date.now() - DAY)));
+      });
+      if (mailer) {
+        try {
+          await mailer.sendPasswordReset({ email: user.email, name: user.name }, code, expiresAt);
+        } catch {
+          // Kode tidak pernah ditulis ke log; jawaban tetap sama agar tidak membocorkan keberadaan akun.
+          req.log.error({ userId: user.id }, 'gagal mengirim email atur ulang kata sandi');
+        }
+      }
+      return { status: 202, data: { sent: true, ...(config.demoMode ? { demoCode: code } : {}) } };
+    },
+  );
+
+  api.open(
+    {
+      method: 'POST',
+      url: '/auth/reset-password',
+      tag: 'Auth',
+      summary: 'Atur ulang kata sandi dengan kode. Kode sekali pakai, 5 percobaan; sukses mencabut semua sesi (204)',
+      body: ResetBody,
+      strictRateLimit: true,
+    },
+    async ({ db, config, resetLimiter, body }) => {
+      const [user] = await db.select().from(users).where(eq(users.email, body.email)).limit(1);
+      if (user?.isDemo) throw demoAccount();
+      if (!resetLimiter.reset.hit(body.email)) throw tooMany();
+      if (!user || !/^\d{6}$/.test(body.code)) throw invalidCode();
+
+      // Percobaan dihitung lebih dulu dan secara atomik: tebakan bersamaan tidak bisa melewati batas.
+      const active = await db
+        .update(passwordResetCodes)
+        .set({ attempts: sql`${passwordResetCodes.attempts} + 1` })
+        .where(
+          and(
+            eq(passwordResetCodes.userId, user.id),
+            isNull(passwordResetCodes.usedAt),
+            gt(passwordResetCodes.expiresAt, new Date()),
+            lt(passwordResetCodes.attempts, RESET_MAX_ATTEMPTS),
+          ),
+        )
+        .returning({ id: passwordResetCodes.id, codeHash: passwordResetCodes.codeHash });
+      const given = hashResetCode(config.dataEncryptionKey, user.id, body.code);
+      const match = active.find((c) => safeEqualHex(c.codeHash, given));
+      if (!match) throw invalidCode();
+
+      const passwordHash = await hashPassword(body.password, config.passwordCostLog2);
+      await db.transaction(async (tx) => {
+        const [used] = await tx
+          .update(passwordResetCodes)
+          .set({ usedAt: new Date() })
+          .where(and(eq(passwordResetCodes.id, match.id), isNull(passwordResetCodes.usedAt)))
+          .returning({ id: passwordResetCodes.id });
+        if (!used) throw invalidCode();
+        await tx.update(users).set({ passwordHash }).where(eq(users.id, user.id));
+        await tx
+          .update(refreshTokens)
+          .set({ revokedAt: new Date() })
+          .where(and(eq(refreshTokens.userId, user.id), isNull(refreshTokens.revokedAt)));
+        await notify(tx, user.id, 'Kata sandi diubah', 'Kata sandi Anda baru saja diatur ulang. Bila bukan Anda, segera hubungi admin NANDUR.', '/me');
+      });
+    },
+  );
+
+  api.auth(
+    {
+      method: 'POST',
+      url: '/auth/change-password',
+      tag: 'Auth',
+      summary: 'Ganti kata sandi saat sudah masuk. Sesi lain dicabut (204)',
+      body: ChangePasswordBody,
+      strictRateLimit: true,
+    },
+    async ({ db, config, user, body }) => {
+      if (user.isDemo) throw demoAccount();
+      if (!(await verifyPassword(body.currentPassword, user.passwordHash))) {
+        throw new AppError('WRONG_PASSWORD', 'Kata sandi saat ini salah. Periksa lagi lalu coba ulang.');
+      }
+      const passwordHash = await hashPassword(body.newPassword, config.passwordCostLog2);
+      await db.transaction(async (tx) => {
+        // Sesi yang refresh token-nya ikut dikirim dipertahankan; semua sesi lain dicabut.
+        let keepFamily: string | null = null;
+        if (body.refreshToken) {
+          const [row] = await tx
+            .select({ familyId: refreshTokens.familyId, userId: refreshTokens.userId })
+            .from(refreshTokens)
+            .where(eq(refreshTokens.tokenHash, sha256(body.refreshToken)))
+            .limit(1);
+          if (row?.userId === user.id) keepFamily = row.familyId;
+        }
+        await tx.update(users).set({ passwordHash }).where(eq(users.id, user.id));
+        await tx
+          .update(refreshTokens)
+          .set({ revokedAt: new Date() })
+          .where(
+            and(
+              eq(refreshTokens.userId, user.id),
+              isNull(refreshTokens.revokedAt),
+              keepFamily ? ne(refreshTokens.familyId, keepFamily) : undefined,
+            ),
+          );
+        await tx
+          .update(passwordResetCodes)
+          .set({ usedAt: new Date() })
+          .where(and(eq(passwordResetCodes.userId, user.id), isNull(passwordResetCodes.usedAt)));
+      });
     },
   );
 

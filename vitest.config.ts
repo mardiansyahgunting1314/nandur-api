@@ -6,7 +6,7 @@ export default defineConfig({
     pool: 'forks',
     // Berkas uji berjalan paralel, tiap berkas memakai basis data PGlite dalam memori sendiri.
     // Dibatasi agar mesin tidak kewalahan.
-    maxWorkers: 3,
+    maxWorkers: 2,
     testTimeout: 30_000,
     hookTimeout: 60_000,
   },

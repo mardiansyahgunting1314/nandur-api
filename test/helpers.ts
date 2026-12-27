@@ -5,6 +5,7 @@ import { loadConfig, type Config } from '../src/config.js';
 import { openDb, type Db } from '../src/db/client.js';
 import { users } from '../src/db/schema.js';
 import { hashPassword } from '../src/lib/crypto.js';
+import type { Mailer } from '../src/lib/mailer.js';
 import { illustration } from '../src/lib/png.js';
 
 export interface Res<T = any> {
@@ -35,7 +36,7 @@ export const PASSWORD = 'RahasiaUji123!';
 export const PNG = illustration('pohon', 1, 32, 24);
 
 /** Aplikasi utuh dengan basis data PGlite dalam memori; tiap berkas tes punya miliknya sendiri. */
-export async function makeCtx(overrides: Partial<Config> = {}): Promise<TestCtx> {
+export async function makeCtx(overrides: Partial<Config> = {}, extra: { mailer?: Mailer } = {}): Promise<TestCtx> {
   const config: Config = {
     ...loadConfig({ NODE_ENV: 'test' }),
     rateLimitAuthMax: 10_000,
@@ -43,7 +44,7 @@ export async function makeCtx(overrides: Partial<Config> = {}): Promise<TestCtx>
     ...overrides,
   };
   const handle = await openDb({ pgliteDir: null });
-  const app = await buildApp({ db: handle.db, config });
+  const app = await buildApp({ db: handle.db, config, mailer: extra.mailer ?? null });
   await app.ready();
 
   const call: TestCtx['call'] = async (method, url, opts = {}) => {

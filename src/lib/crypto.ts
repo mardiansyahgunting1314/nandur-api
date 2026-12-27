@@ -2,7 +2,9 @@ import {
   createCipheriv,
   createDecipheriv,
   createHash,
+  createHmac,
   randomBytes,
+  randomInt,
   scrypt as scryptCb,
   timingSafeEqual,
 } from 'node:crypto';
@@ -91,4 +93,21 @@ export function decryptField(secret: string, stored: string): string {
 export function maskTail(last4: string | null, totalLength = 12): string | null {
   if (!last4) return null;
   return '*'.repeat(Math.max(4, totalLength - last4.length)) + last4;
+}
+
+// ---------- Kode atur ulang kata sandi ----------
+/** 6 angka dari CSPRNG, termasuk yang berawalan nol. */
+export function newResetCode(): string {
+  return String(randomInt(0, 1_000_000)).padStart(6, '0');
+}
+
+/** HMAC dengan kunci server dan id pengguna: isi basis data saja tidak cukup untuk menebak kode. */
+export function hashResetCode(secret: string, userId: string, code: string): string {
+  return createHmac('sha256', `nandur:reset:${secret}`).update(`${userId}:${code}`).digest('hex');
+}
+
+export function safeEqualHex(a: string, b: string): boolean {
+  const x = Buffer.from(a, 'hex');
+  const y = Buffer.from(b, 'hex');
+  return x.length === y.length && timingSafeEqual(x, y);
 }

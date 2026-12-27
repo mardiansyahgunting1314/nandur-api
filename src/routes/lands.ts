@@ -142,12 +142,17 @@ export function landRoutes(api: Api) {
         if (body.documents && sent.has('documents')) {
           await claimUploads(tx, user, body.documents.map((d) => d.uploadId), 'PRIVATE');
         }
+        const locked = () => invalidState('Lahan yang sedang ditinjau atau sudah lolos tidak bisa diubah.');
+        if (!Object.keys(patch).length) {
+          if (land.status !== 'DRAFT' && land.status !== 'REJECTED') throw locked();
+          return land;
+        }
         const [updated] = await tx
           .update(lands)
           .set({ ...patch, ...(typeof patch.elevationM === 'number' ? { zone: zoneOf(patch.elevationM) } : {}) })
           .where(and(eq(lands.id, land.id), inArray(lands.status, ['DRAFT', 'REJECTED'])))
           .returning();
-        if (!updated) throw invalidState('Lahan yang sedang ditinjau atau sudah lolos tidak bisa diubah.');
+        if (!updated) throw locked();
         return updated;
       });
       const [dto] = await loadLands(db, [row], true);

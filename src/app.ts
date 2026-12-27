@@ -9,6 +9,8 @@ import type { Config } from './config.js';
 import type { Db } from './db/client.js';
 import { AppError } from './lib/errors.js';
 import { makeApi, type Deps } from './lib/http.js';
+import { keyedLimiter } from './lib/limiter.js';
+import type { Mailer } from './lib/mailer.js';
 import { diskStorage, memoryStorage, type Storage } from './lib/storage.js';
 import { adminRoutes } from './routes/admin.js';
 import { authRoutes } from './routes/auth.js';
@@ -23,12 +25,20 @@ z.config(z.locales.id());
 
 export const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
-export async function buildApp(opts: { db: Db; config: Config; storage?: Storage }): Promise<FastifyInstance> {
+export async function buildApp(opts: {
+  db: Db;
+  config: Config;
+  storage?: Storage;
+  /** Pengirim email. Belum ada layanan yang dipasang; tanpa ini lupa kata sandi hanya hidup di mode demo. */
+  mailer?: Mailer | null;
+}): Promise<FastifyInstance> {
   const { config } = opts;
   const deps: Deps = {
     db: opts.db,
     config,
     storage: opts.storage ?? (config.env === 'test' ? memoryStorage() : diskStorage(config.uploadDir)),
+    mailer: opts.mailer ?? null,
+    resetLimiter: { forgot: keyedLimiter(5, 15 * 60 * 1000), reset: keyedLimiter(15, 15 * 60 * 1000) },
   };
 
   const app = Fastify({
@@ -56,6 +66,11 @@ export async function buildApp(opts: { db: Db; config: Config; storage?: Storage
     if (status === 413 || err.code === 'FST_REQ_FILE_TOO_LARGE') {
       return reply.code(400).send({
         error: { code: 'VALIDATION_ERROR', message: 'Berkas terlalu besar. Ukuran paling besar 8 MB.' },
+      });
+    }
+    if (status === 503) {
+      return reply.code(503).send({
+        error: { code: 'INTERNAL', message: 'Server sedang sibuk. Coba lagi beberapa saat.' },
       });
     }
     if (status >= 400 && status < 500) {

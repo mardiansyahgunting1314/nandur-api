@@ -48,6 +48,10 @@ curl -s $API/me | jq
 | `CONFLICT` | 409 | Bentrok: email sudah terdaftar, slot atau stok tidak cukup, tahap sudah dicairkan |
 | `INVALID_STATE` | 409 | Tindakan tidak cocok dengan status saat ini |
 | `RATE_LIMITED` | 429 | Terlalu banyak permintaan; coba lagi sebentar |
+| `INVALID_CODE` | 400 | Kode atur ulang salah, kedaluwarsa, sudah dipakai, atau habis percobaan |
+| `WRONG_PASSWORD` | 400 | Kata sandi saat ini salah (ganti kata sandi) |
+| `DEMO_ACCOUNT` | 409 | Kata sandi akun demo bersama tidak bisa diubah |
+| `EMAIL_NOT_CONFIGURED` | 503 | Pengirim email belum dipasang dan mode demo mati |
 | `INTERNAL` | 500 | Gangguan server |
 
 Semua uang adalah bilangan bulat rupiah dan dihitung server. Kolom uang yang dikirim klien diabaikan.
@@ -68,6 +72,42 @@ REFRESH=$(echo "$LOGIN" | jq -r '.data.refreshToken')
 curl -s $API/auth/refresh -H 'content-type: application/json' \
   -d "{\"refreshToken\":\"$REFRESH\"}" | jq '.data | keys'
 ```
+
+## Lupa, atur ulang, dan ganti kata sandi
+
+Alurnya: minta kode (6 angka) dengan email, lalu kirim kode itu bersama kata sandi baru.
+
+```bash
+EMAIL_UJI="lupa-$(date +%s)@contoh.test"
+curl -s $API/auth/register -H 'content-type: application/json' \
+  -d "{\"name\":\"Pengguna Lupa\",\"email\":\"$EMAIL_UJI\",\"phone\":\"081234567890\",\"password\":\"sandi-lama-123\",\"role\":\"BUYER\"}" | jq '.data.user.email'
+
+LUPA=$(curl -s $API/auth/forgot-password -H 'content-type: application/json' -d "{\"email\":\"$EMAIL_UJI\"}")
+echo "$LUPA" | jq          # 202 { "data": { "sent": true, "demoCode": "123456" } }
+KODE=$(echo "$LUPA" | jq -r '.data.demoCode')
+
+curl -s -o /dev/null -w '%{http_code}\n' $API/auth/reset-password -H 'content-type: application/json' \
+  -d "{\"email\":\"$EMAIL_UJI\",\"code\":\"$KODE\",\"password\":\"sandi-baru-456\"}"    # 204
+
+MASUK=$(curl -s $API/auth/login -H 'content-type: application/json' -d "{\"email\":\"$EMAIL_UJI\",\"password\":\"sandi-baru-456\"}")
+curl -s -o /dev/null -w '%{http_code}\n' $API/auth/change-password \
+  -H "authorization: Bearer $(echo "$MASUK" | jq -r '.data.accessToken')" -H 'content-type: application/json' \
+  -d "{\"currentPassword\":\"sandi-baru-456\",\"newPassword\":\"sandi-ketiga-789\",\"refreshToken\":\"$(echo "$MASUK" | jq -r '.data.refreshToken')\"}"   # 204
+
+curl -s $API/auth/forgot-password -H 'content-type: application/json' -d '{"email":"demo@nandor.com"}' | jq '.error.code'   # "DEMO_ACCOUNT"
+```
+
+Yang perlu diketahui klien:
+
+- `forgot-password` selalu menjawab **202 `{ sent: true }`**, baik email terdaftar maupun tidak, supaya orang tidak bisa mengecek email siapa yang terdaftar. Tampilkan pesan netral seperti "Bila email terdaftar, kode sudah dikirim".
+- `demoCode` hanya ada saat `DEMO_MODE=true` **dan** email terdaftar. Di luar mode demo kode hanya dikirim lewat email. Saat ini **belum ada layanan email yang dipasang**: tanpa mode demo jawabannya 503 `EMAIL_NOT_CONFIGURED` untuk semua email.
+- Kode berlaku 15 menit, sekali pakai, paling banyak 5 percobaan. Meminta kode baru membatalkan kode lama. Semua kegagalan dijawab sama: 400 `INVALID_CODE`; arahkan pengguna meminta kode baru.
+- `reset-password` yang berhasil (204) mencabut **semua** refresh token; pengguna masuk lagi dengan kata sandi baru.
+- `change-password` (perlu token) menjawab 204. Kata sandi lama salah: 400 `WRONG_PASSWORD`. Semua sesi lain dicabut. Agar sesi yang sedang dipakai tidak ikut tercabut, sertakan `refreshToken` sesi itu di isi permintaan (opsional; tanpa itu semua refresh token dicabut dan pengguna perlu masuk lagi setelah access token habis).
+- Akun demo bersama (`demo@nandor.com`, `admin@`, `petani@`, `pembeli@nandur.test`) selalu ditolak 409 `DEMO_ACCOUNT` di ketiga endpoint.
+- Batas: 5 permintaan kode dan 15 percobaan atur ulang per email per 15 menit (429 `RATE_LIMITED`), ditambah batas per alamat IP untuk semua rute auth.
+
+Server tidak pernah menulis kode ke log dan hanya menyimpan HMAC-nya.
 
 ## Ganti peran (hanya mode demo)
 
@@ -239,4 +279,8 @@ Beberapa hal tidak dirinci kontrak; inilah yang dipakai server:
 | `GET /trees/:id` → `reports[]` | Laporan pohon itu ditambah laporan yang berlaku untuk seluruh investasi |
 | `PATCH /admin/packages/:id` setelah terbit | Hanya `title`, `description`, dan `status` (`OPEN`/`CLOSED`) |
 | Penjual pesanan | Petani pemilik panen; admin juga boleh `confirm`, `ship`, `cancel` |
+| `change-password` "refresh token lain dicabut" | Isi boleh membawa `refreshToken` (opsional) untuk menandai sesi yang dipertahankan. Tanpa itu semua dicabut |
+| `DEMO_ACCOUNT` | Berlaku untuk akun bertanda demo di basis data, tidak tergantung `DEMO_MODE` |
+| Batas lupa kata sandi per email | 5 permintaan kode dan 15 percobaan atur ulang per 15 menit, dijawab 429 `RATE_LIMITED` |
+| `reset-password` untuk email tak terdaftar atau kode bukan 6 angka | 400 `INVALID_CODE`, sama seperti kode salah |
 | Investasi `COMPLETED` | Saat semua panennya punya penawaran, stoknya 0, dan tidak ada pesanan yang masih berjalan |

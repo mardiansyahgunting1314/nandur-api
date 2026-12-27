@@ -91,6 +91,26 @@ export const refreshTokens = pgTable(
   (t) => [index('refresh_tokens_family_idx').on(t.familyId), index('refresh_tokens_user_idx').on(t.userId)],
 );
 
+/**
+ * Kode atur ulang kata sandi (6 angka). Hanya HMAC-nya yang disimpan. Tiap pengguna paling banyak
+ * punya satu kode aktif: kode baru membatalkan yang lama. `attempts` dinaikkan secara atomik.
+ */
+export const passwordResetCodes = pgTable(
+  'password_reset_codes',
+  {
+    id: id(),
+    userId: uuid()
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    codeHash: text().notNull(),
+    expiresAt: ts().notNull(),
+    attempts: integer().notNull().default(0),
+    usedAt: ts(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('password_reset_codes_user_idx').on(t.userId, t.createdAt)],
+);
+
 export const uploads = pgTable(
   'uploads',
   {

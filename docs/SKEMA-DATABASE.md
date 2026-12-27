@@ -5,6 +5,7 @@ Postgres (atau PGlite saat pengembangan). Sumber kebenaran: `src/db/schema.ts`; 
 ```mermaid
 erDiagram
   users ||--o{ refresh_tokens : "punya sesi"
+  users ||--o{ password_reset_codes : "minta atur ulang sandi"
   users ||--o{ uploads : "mengunggah"
   users ||--o{ lands : "memiliki"
   users ||--o{ packages : "mengerjakan (petani)"
@@ -56,6 +57,15 @@ erDiagram
     timestamptz expires_at
     timestamptz used_at
     timestamptz revoked_at
+  }
+  password_reset_codes {
+    uuid id PK
+    uuid user_id FK
+    text code_hash "HMAC-SHA256, bukan kode asli"
+    timestamptz expires_at "15 menit"
+    integer attempts "maks 5, dinaikkan atomik"
+    timestamptz used_at "terpakai atau dibatalkan"
+    timestamptz created_at
   }
   uploads {
     uuid id PK
@@ -241,6 +251,15 @@ Dua persamaan yang selalu benar dan diuji di `test/`:
 - `packages.available_slots` dan `listings.available_quantity` tidak bisa negatif (`CHECK`), sehingga jual berlebih mustahil walau ada kesalahan di kode.
 - `ledger_entries.idempotency_key`, `reports.client_id`, `listings.harvest_id`, `investments.code`, `trees.code`, dan `users.email` unik.
 - `investments.total = subtotal + management_fee` dan `escrow_balance >= 0` (`CHECK`).
+
+## Kode atur ulang kata sandi (`password_reset_codes`)
+
+Ditambahkan oleh migrasi `0001_password_reset.sql` (hanya menambah tabel; data lama tidak disentuh).
+
+- Yang disimpan adalah HMAC-SHA256 dari kode dengan kunci server dan id pengguna, bukan kodenya.
+- Kode baru menandai semua kode lama pengguna itu sebagai terpakai (`used_at`), jadi paling banyak satu kode aktif.
+- Tiap percobaan menaikkan `attempts` dengan satu `UPDATE ... WHERE attempts < 5` sebelum kode dibandingkan, sehingga tebakan bersamaan tidak bisa melewati batas.
+- Baris yang kedaluwarsa lebih dari sehari dihapus saat ada permintaan kode baru.
 
 ## Mengubah skema
 
