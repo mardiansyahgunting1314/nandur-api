@@ -39,8 +39,8 @@ describe('alur utuh dari tanam sampai bagi hasil', () => {
       treeCount: 10,
       unitPrice: 48_300,
       subtotal: 483_000,
-      managementFee: 24_150,
-      total: 507_150,
+      managementFee: 36_225,
+      total: 519_225,
       projectionLow: 600_000,
       projectionHigh: 1_100_000,
     });
@@ -56,7 +56,7 @@ describe('alur utuh dari tanam sampai bagi hasil', () => {
       201,
     );
     investmentId = created.body.data.id;
-    expect(created.body.data).toMatchObject({ status: 'PENDING_PAYMENT', unitPrice: 35_000, subtotal: 350_000, managementFee: 17_500, total: 367_500, escrowBalance: 0 });
+    expect(created.body.data).toMatchObject({ status: 'PENDING_PAYMENT', unitPrice: 35_000, subtotal: 350_000, managementFee: 26_250, total: 376_250, escrowBalance: 0 });
     expect(created.body.data.code).toMatch(/^NDR-[A-Z0-9]{6}$/);
     expect(created.body.data.package.availableSlots).toBe(90);
 
@@ -74,8 +74,8 @@ describe('alur utuh dari tanam sampai bagi hasil', () => {
 
     const ledger = await must(ctx.call('GET', `/investments/${investmentId}/ledger`, { token: w.investor.token }));
     expect(ledger.body.data.map((e: any) => [e.type, e.amount]).sort()).toEqual([
-      ['DEPOSIT', 367_500],
-      ['MANAGEMENT_FEE', 17_500],
+      ['DEPOSIT', 376_250],
+      ['MANAGEMENT_FEE', 26_250],
     ]);
   });
 
@@ -219,7 +219,7 @@ describe('alur utuh dari tanam sampai bagi hasil', () => {
     expect(inv.body.data).toMatchObject({ status: 'COMPLETED', progressPct: 100 });
 
     const portfolio = await must(ctx.call('GET', '/me/portfolio', { token: w.investor.token }));
-    expect(portfolio.body.data).toMatchObject({ totalInvested: 367_500, totalPayout: Math.floor(net * 0.5), escrowBalance: 0, activeInvestments: 0 });
+    expect(portfolio.body.data).toMatchObject({ totalInvested: 376_250, totalPayout: Math.floor(net * 0.5), escrowBalance: 0, activeInvestments: 0 });
 
     const adminSummary = await must(ctx.call('GET', '/admin/summary', { token: w.adminS.token }));
     expect(adminSummary.body.data).toMatchObject({ pendingReports: 0, escrowTotal: 0, ordersInProgress: 0, treesPlanted: 10 });

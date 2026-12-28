@@ -112,7 +112,7 @@ test/                Tes alur utuh, hak akses, uang dan idempotensi, auth dan un
 
 ## Aturan yang dijaga server
 
-- **Uang** selalu rupiah bulat dan selalu dihitung server (`src/lib/money.ts`). Harga per pohon = harga paket x pengali pupuk (hemat 0,9 / standar 1,0 / intensif 1,2) x pengali perawatan (dasar 1,0 / lengkap 1,15). Biaya manajemen 5% di atas subtotal. Komisi penjualan 5% dari penjualan kotor.
+- **Uang** selalu rupiah bulat dan selalu dihitung server (`src/lib/money.ts`). Harga per pohon = harga paket x pengali pupuk (hemat 0,9 / standar 1,0 / intensif 1,2) x pengali perawatan (dasar 1,0 / lengkap 1,15). Biaya pengelolaan 7,5% di atas subtotal. Komisi penjualan 5% dari penjualan kotor.
 - **Dana titipan** dicairkan ke petani 40% / 30% / 30% dan hanya bila ada laporan yang disetujui. Tiap tahap hanya sekali.
 - **Bagi hasil** dikunci saat pemesanan, dibagi proporsional jumlah pohon, dibulatkan ke bawah; sisa pembulatan masuk ke NANDUR. Jumlah semua bagian selalu tepat sama dengan penjualan kotor.
 - **Tidak ada jual berlebih**: slot paket dan stok pasar dikurangi dengan `UPDATE` bersyarat di dalam transaksi, ditambah batasan `CHECK` di basis data.

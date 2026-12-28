@@ -248,7 +248,7 @@ erDiagram
 | Jenis | Arti | Kunci unik (`idempotency_key`) |
 |---|---|---|
 | `DEPOSIT` | Penanam menyetor `total` ke dana titipan | `deposit:<investasi>` |
-| `MANAGEMENT_FEE` | Biaya manajemen 5% keluar dari titipan ke NANDUR | `fee:<investasi>` |
+| `MANAGEMENT_FEE` | Biaya pengelolaan 7,5% keluar dari titipan ke NANDUR | `fee:<investasi>` |
 | `RELEASE_TO_FARMER` | Pencairan bertahap ke petani | `release:<investasi>:<tahap>` |
 | `REFUND` | Pengembalian ke penanam (belum ada endpoint) | - |
 | `SALE_COMMISSION` | Komisi 5% dari penjualan kotor | `sale:<pesanan>:commission` |

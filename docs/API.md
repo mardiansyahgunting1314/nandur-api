@@ -192,7 +192,7 @@ curl -s -X POST $API/investments/$INVESTASI/pay-simulated -H "authorization: Bea
   | jq '.data | {code, status, total, escrowBalance, progressPct}'
 ```
 
-Simulasi biaya mengembalikan `unitPrice`, `subtotal`, `managementFee` (5%), `total`, rentang proyeksi, dan `disclaimer` yang wajib ditampilkan. Setelah bayar: status `FUNDED`, pohon dibuat (`PLANNED`), dan petani mendapat tiga tugas. `pay-simulated` aman dipanggil ulang.
+Simulasi biaya mengembalikan `unitPrice`, `subtotal`, `managementFee` (7,5%), `total`, rentang proyeksi, dan `disclaimer` yang wajib ditampilkan. Setelah bayar: status `FUNDED`, pohon dibuat (`PLANNED`), dan petani mendapat tiga tugas. `pay-simulated` aman dipanggil ulang.
 
 ### 2. Petani melihat tugas dan mengirim laporan berfoto
 

@@ -10,6 +10,7 @@ Isi katalog pohon (`src/seed/species.json`) dan panduan pemeliharaan (`src/seed/
 - **Eukaliptus**: pH dan daur tebang.
 - **Umur panen pertama** durian, kelengkeng, alpukat, sawit, dan karet.
 - **Kelengkeng**: batas atas ketinggian dan pH.
+- **Kopi robusta**: ketinggian 200 sampai 1.000 m dpl ditetapkan pemilik produk; pustaka memberi batas yang berbeda-beda (umumnya sampai 800 m). pH, jarak tanam, dan umur berbuah dari petunjuk teknis dinas pertanian; hasil per pohon perkiraan.
 - **Jati**: umur panen terendah 15 tahun.
 - **Takaran** pupuk kandang, penjarangan, dan penyiangan.
 

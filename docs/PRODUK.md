@@ -58,7 +58,7 @@ Lelang, kuesioner di aplikasi, rating petani, upah per aktivitas kultivator, pak
 
 ## Aturan bisnis
 - Semua uang bilangan bulat rupiah. Harga selalu dihitung server.
-- Biaya manajemen 5% di atas subtotal. Komisi penjualan 5% dari penjualan kotor.
+- Biaya pengelolaan (operator) 7,5% di atas subtotal. Komisi penjualan 5% dari penjualan kotor.
 - Bagi hasil ditetapkan per paket (contoh 50/40/10), dikunci saat pemesanan.
 - Pencairan modal ke petani bertahap: tanam 40%, tumbuh 30%, menjelang panen 30%, dan hanya jika ada laporan yang disetujui.
 - Bagian penanam dibagi proporsional jumlah pohon. Sisa pembulatan masuk ke NANDUR.

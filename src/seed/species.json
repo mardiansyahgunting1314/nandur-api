@@ -353,5 +353,39 @@
       "6x4",
       "7x3"
     ]
+  },
+  {
+    "slug": "kopi-robusta",
+    "name": "Kopi Robusta",
+    "latinName": "Coffea canephora",
+    "category": "MULTIGUNA",
+    "description": "Kopi dataran rendah sampai menengah yang dipanen bijinya setiap tahun. Tumbuh baik di bawah pohon penaung, jadi cocok ditanam bersama pohon kayu.",
+    "elevationMin": 200,
+    "elevationMax": 1000,
+    "elevationZones": [
+      "RENDAH",
+      "MENENGAH",
+      "TINGGI"
+    ],
+    "soil": "Tanah gembur, kaya bahan organik, dan tidak tergenang, dengan pohon penaung.",
+    "phMin": 4.5,
+    "phMax": 6.5,
+    "harvestYearsMin": 2.5,
+    "harvestYearsMax": 3,
+    "productTypes": [
+      "LAIN"
+    ],
+    "yieldPerTree": "Perkiraan 0,5 sampai 1,2 kg biji kering per pohon per tahun setelah dewasa, tergantung perawatan dan klon.",
+    "marketNote": "Dibeli pengepul, penyangrai, dan industri kopi bubuk. Harga mengikuti mutu petik dan pengeringan.",
+    "risks": [
+      "Penggerek buah kopi",
+      "Karat daun",
+      "Bunga rontok saat hujan lebat",
+      "Kekeringan panjang di lahan rendah"
+    ],
+    "spacingOptions": [
+      "2.5x2.5",
+      "3x2"
+    ]
   }
 ]

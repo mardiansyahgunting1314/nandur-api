@@ -1,7 +1,7 @@
 import type { CarePlan, FertilizerPlan, Milestone } from '../contract.js';
 
 // Semua perhitungan memakai bilangan bulat rupiah. Tidak ada pecahan yang disimpan.
-export const MANAGEMENT_FEE_PCT = 5;
+export const MANAGEMENT_FEE_PCT = 7.5;
 export const SALE_COMMISSION_PCT = 5;
 const FERTILIZER_X100: Record<FertilizerPlan, number> = { HEMAT: 90, STANDAR: 100, INTENSIF: 120 };
 const CARE_X100: Record<CarePlan, number> = { DASAR: 100, LENGKAP: 115 };

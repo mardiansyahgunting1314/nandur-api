@@ -238,7 +238,7 @@ describe('mode demo dan data contoh', () => {
     const land = growing.package.land;
     expect(trees.body.data.every((t: any) => Math.abs(t.lat - land.lat) < 0.003 && Math.abs(t.lng - land.lng) < 0.003)).toBe(true);
 
-    expect((await must(ctx.call('GET', '/species'))).body.meta.total).toBe(10);
+    expect((await must(ctx.call('GET', '/species'))).body.meta.total).toBe(11);
     expect((await must(ctx.call('GET', '/care-items'))).body.data.length).toBe(26);
     expect((await must(ctx.call('GET', '/care-items?species=jati&category=PUPUK'))).body.data.length).toBeGreaterThan(0);
     expect((await must(ctx.call('GET', '/packages'))).body.meta.total).toBeGreaterThanOrEqual(4);

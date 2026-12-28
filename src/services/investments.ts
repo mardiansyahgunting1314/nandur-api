@@ -166,7 +166,7 @@ export async function paySimulated(db: Db, user: UserRow, investmentId: string):
         amount: inv.managementFee,
         investmentId: inv.id,
         userId: null,
-        note: `Biaya manajemen 5% untuk ${inv.code}`,
+        note: `Biaya pengelolaan 7,5% untuk ${inv.code}`,
         idempotencyKey: `fee:${inv.id}`,
       },
     ]);

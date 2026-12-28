@@ -79,6 +79,22 @@ export async function isSeeded(db: Db): Promise<boolean> {
 const MONITOR_EMAIL = 'monitoring@nandur.test';
 const MONITOR_NAME = 'Mbak Tari Monitoring';
 
+/** Jenis pohon yang baru ditambahkan ke katalog menyusul ke basis data demo yang sudah terisi, beserta panduannya. */
+export async function syncCatalog(db: Db): Promise<void> {
+  const ada = new Set((await db.select({ slug: species.slug }).from(species)).map((s) => s.slug));
+  const baru = readJson('./species.json', z.array(SpeciesSeed)).filter((s) => !ada.has(s.slug));
+  if (!baru.length) return;
+  const slugBaru = new Set(baru.map((s) => s.slug));
+  const panduan = readJson('./care-items.json', z.array(CareItemSeed));
+  await db.transaction(async (tx) => {
+    await tx.insert(species).values(baru);
+    for (const row of await tx.select({ id: careItems.id, name: careItems.name, speciesSlugs: careItems.speciesSlugs }).from(careItems)) {
+      const tambah = (panduan.find((c) => c.name === row.name)?.speciesSlugs ?? []).filter((s) => slugBaru.has(s) && !row.speciesSlugs.includes(s));
+      if (tambah.length) await tx.update(careItems).set({ speciesSlugs: [...row.speciesSlugs, ...tambah] }).where(eq(careItems.id, row.id));
+    }
+  });
+}
+
 /** Basis data demo yang sudah terisi mengikuti login contoh terbaru. Hanya akun isDemo yang berubah. */
 export async function syncDemoLogin(db: Db, config: Config): Promise<void> {
   const passwordHash = await hashPassword(DEMO_PASSWORD, config.passwordCostLog2);
