@@ -4,7 +4,7 @@ import { DEV_DATA_KEY, DEV_JWT_SECRET, loadConfig } from '../src/config.js';
 import { users } from '../src/db/schema.js';
 import { hashPassword } from '../src/lib/crypto.js';
 import { memoryStorage } from '../src/lib/storage.js';
-import { DEMO_EMAIL, DEMO_PASSWORD, seedDatabase } from '../src/seed/index.js';
+import { DEMO_EMAIL, DEMO_PASSWORD, seedDatabase, syncDemoLogin } from '../src/seed/index.js';
 import { PASSWORD, PNG, makeCtx, must, type TestCtx } from './helpers.js';
 
 describe('auth, token, dan unggahan', () => {
@@ -150,9 +150,16 @@ describe('mode demo dan data contoh', () => {
 
   const login = (email: string, password = DEMO_PASSWORD) => ctx.call('POST', '/auth/login', { body: { email, password } });
 
+  it('basis data lama ikut login contoh terbaru', async () => {
+    await ctx.db.update(users).set({ email: 'lama@contoh.test', passwordHash: 'lama' }).where(eq(users.email, DEMO_EMAIL));
+    await syncDemoLogin(ctx.db, ctx.config);
+    await must(login('demo@nandur.com', 'user123'));
+    expect((await login('lama@contoh.test')).status).toBe(401);
+  });
+
   it('akun demo masuk dan berganti peran; refresh token lama dicabut', async () => {
     const s = await must(login(DEMO_EMAIL));
-    expect(s.body.data.user).toMatchObject({ email: 'demo@nandor.com', role: 'INVESTOR', demo: true });
+    expect(s.body.data.user).toMatchObject({ email: 'demo@nandur.com', role: 'INVESTOR', demo: true });
 
     const sw = await must(ctx.call('POST', '/demo/switch-role', { token: s.body.data.accessToken, body: { role: 'FARMER' } }));
     expect(sw.body.data.user).toMatchObject({ email: 'petani@nandur.test', role: 'FARMER', demo: true });
@@ -177,8 +184,8 @@ describe('mode demo dan data contoh', () => {
     expect(other.body.data.user.demo).toBeUndefined();
     expect((await ctx.call('POST', '/demo/switch-role', { token: other.body.data.accessToken, body: { role: 'ADMIN' } })).status).toBe(403);
     // Tanda demo berasal dari kolom basis data, bukan dari teks email.
-    await ctx.db.insert(users).values({ name: 'Tiruan', email: 'demo@nandor.com.contoh.test', phone: '0811', role: 'INVESTOR', passwordHash: await hashPassword(PASSWORD, 10) });
-    const fake = await must(login('demo@nandor.com.contoh.test', PASSWORD));
+    await ctx.db.insert(users).values({ name: 'Tiruan', email: 'demo@nandur.com.contoh.test', phone: '0811', role: 'INVESTOR', passwordHash: await hashPassword(PASSWORD, 10) });
+    const fake = await must(login('demo@nandur.com.contoh.test', PASSWORD));
     expect(fake.body.data.user.demo).toBeUndefined();
     expect((await ctx.call('POST', '/demo/switch-role', { token: fake.body.data.accessToken, body: { role: 'ADMIN' } })).status).toBe(403);
   });

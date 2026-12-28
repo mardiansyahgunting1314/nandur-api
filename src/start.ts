@@ -10,11 +10,13 @@ export async function start(opts: { seedIfEmpty?: boolean } = {}) {
   const storage = diskStorage(config.uploadDir);
 
   if (opts.seedIfEmpty) {
-    const { isSeeded, seedDatabase, DEMO_EMAIL, DEMO_PASSWORD } = await import('./seed/index.js');
+    const { isSeeded, seedDatabase, syncDemoLogin, DEMO_EMAIL, DEMO_PASSWORD } = await import('./seed/index.js');
     if (!(await isSeeded(handle.db))) {
       console.info('Basis data kosong, mengisi data contoh...');
       const n = await seedDatabase({ db: handle.db, config, storage });
       console.info(`Data contoh siap: ${n.users} pengguna, ${n.trees} pohon, ${n.ledger} catatan dana.`);
+    } else if (config.demoMode) {
+      await syncDemoLogin(handle.db, config);
     }
     console.info(`Akun demo: ${DEMO_EMAIL} / ${DEMO_PASSWORD}`);
   }

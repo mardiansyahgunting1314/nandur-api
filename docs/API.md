@@ -60,7 +60,7 @@ Semua uang adalah bilangan bulat rupiah dan dihitung server. Kolom uang yang dik
 
 ```bash
 LOGIN=$(curl -s $API/auth/login -H 'content-type: application/json' \
-  -d '{"email":"demo@nandor.com","password":"password123"}')
+  -d '{"email":"demo@nandur.com","password":"user123"}')
 echo "$LOGIN" | jq '.data.user'
 PENANAM=$(echo "$LOGIN" | jq -r '.data.accessToken')
 ```
@@ -94,7 +94,7 @@ curl -s -o /dev/null -w '%{http_code}\n' $API/auth/change-password \
   -H "authorization: Bearer $(echo "$MASUK" | jq -r '.data.accessToken')" -H 'content-type: application/json' \
   -d "{\"currentPassword\":\"sandi-baru-456\",\"newPassword\":\"sandi-ketiga-789\",\"refreshToken\":\"$(echo "$MASUK" | jq -r '.data.refreshToken')\"}"   # 204
 
-curl -s $API/auth/forgot-password -H 'content-type: application/json' -d '{"email":"demo@nandor.com"}' | jq '.error.code'   # "DEMO_ACCOUNT"
+curl -s $API/auth/forgot-password -H 'content-type: application/json' -d '{"email":"demo@nandur.com"}' | jq '.error.code'   # "DEMO_ACCOUNT"
 ```
 
 Yang perlu diketahui klien:
@@ -104,7 +104,7 @@ Yang perlu diketahui klien:
 - Kode berlaku 15 menit, sekali pakai, paling banyak 5 percobaan. Meminta kode baru membatalkan kode lama. Semua kegagalan dijawab sama: 400 `INVALID_CODE`; arahkan pengguna meminta kode baru.
 - `reset-password` yang berhasil (204) mencabut **semua** refresh token; pengguna masuk lagi dengan kata sandi baru.
 - `change-password` (perlu token) menjawab 204. Kata sandi lama salah: 400 `WRONG_PASSWORD`. Semua sesi lain dicabut. Agar sesi yang sedang dipakai tidak ikut tercabut, sertakan `refreshToken` sesi itu di isi permintaan (opsional; tanpa itu semua refresh token dicabut dan pengguna perlu masuk lagi setelah access token habis).
-- Akun demo bersama (`demo@nandor.com`, `admin@`, `petani@`, `pembeli@nandur.test`) selalu ditolak 409 `DEMO_ACCOUNT` di ketiga endpoint.
+- Akun demo bersama (`demo@nandur.com`, `admin@`, `petani@`, `pembeli@nandur.test`) selalu ditolak 409 `DEMO_ACCOUNT` di ketiga endpoint.
 - Batas: 5 permintaan kode dan 15 percobaan atur ulang per email per 15 menit (429 `RATE_LIMITED`), ditambah batas per alamat IP untuk semua rute auth.
 
 Server tidak pernah menulis kode ke log dan hanya menyimpan HMAC-nya.

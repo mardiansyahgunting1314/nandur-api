@@ -49,8 +49,8 @@ import {
 import { completeOrder, confirmOrder, createHarvest, createListing, createOrder, shipOrder } from '../services/market.js';
 import { createReport, reviewReport, type ReportFields } from '../services/reports.js';
 
-export const DEMO_EMAIL = 'demo@nandor.com';
-export const DEMO_PASSWORD = 'password123';
+export const DEMO_EMAIL = 'demo@nandur.com';
+export const DEMO_PASSWORD = 'user123';
 const REQUIRED_SLUGS = ['jati', 'sengon', 'balsa', 'akasia', 'eukaliptus', 'durian', 'kelengkeng', 'alpukat', 'sawit', 'karet'];
 
 const DAY = 24 * 3600 * 1000;
@@ -71,6 +71,14 @@ export interface SeedDeps {
 
 export async function isSeeded(db: Db): Promise<boolean> {
   return (await db.$count(users)) > 0;
+}
+
+/** Basis data demo yang sudah terisi mengikuti login contoh terbaru. Hanya akun isDemo yang berubah. */
+export async function syncDemoLogin(db: Db, config: Config): Promise<void> {
+  const passwordHash = await hashPassword(DEMO_PASSWORD, config.passwordCostLog2);
+  await db.update(users).set({ passwordHash }).where(eq(users.isDemo, true));
+  const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, DEMO_EMAIL));
+  if (!taken) await db.update(users).set({ email: DEMO_EMAIL }).where(and(eq(users.isDemo, true), eq(users.role, 'INVESTOR')));
 }
 
 export async function seedDatabase({ db, config, storage }: SeedDeps): Promise<{ users: number; trees: number; ledger: number }> {

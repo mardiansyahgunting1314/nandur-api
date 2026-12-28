@@ -34,11 +34,11 @@ npm run demo
 
 ## Akun demo
 
-Semua akun contoh memakai sandi `password123`.
+Semua akun contoh memakai sandi `user123`.
 
 | Peran | Email | Isi |
 |---|---|---|
-| Penanam (akun utama) | `demo@nandor.com` | 7 investasi, satu di tiap status, plus lahan sendiri |
+| Penanam (akun utama) | `demo@nandur.com` | 7 investasi, satu di tiap status, plus lahan sendiri |
 | Petani | `petani@nandur.test` | Lahan, tugas (ada yang terlambat), laporan, panen, pesanan masuk |
 | Pembeli | `pembeli@nandur.test` | Pesanan di berbagai status dan permintaan pasokan |
 | Admin | `admin@nandur.test` | Antrean verifikasi, laporan, pencairan, buku dana |

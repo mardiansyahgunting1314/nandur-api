@@ -57,7 +57,7 @@ POST /auth/login {email,password} -> sama
 POST /auth/refresh {refreshToken} -> {accessToken, refreshToken}
 POST /auth/logout {refreshToken} -> 204
 POST /auth/forgot-password {email} -> 202 {sent:true, demoCode?}. Jawaban sama untuk email terdaftar atau tidak. demoCode (6 angka) HANYA saat DEMO_MODE dan email terdaftar. Tanpa DEMO_MODE dan tanpa pengirim email: 503 EMAIL_NOT_CONFIGURED untuk semua email.
-POST /auth/reset-password {email, code, password(min 8)} -> 204. Kode salah/kedaluwarsa/habis percobaan: 400 INVALID_CODE. Kode berlaku 15 menit, 5 percobaan, sekali pakai, disimpan sebagai hash; kode baru membatalkan yang lama; sukses mencabut semua refresh token. Akun demo bersama (demo@nandor.com dan akun contoh ganti peran) -> 409 DEMO_ACCOUNT di kedua endpoint, supaya kata sandi demo tidak berubah.
+POST /auth/reset-password {email, code, password(min 8)} -> 204. Kode salah/kedaluwarsa/habis percobaan: 400 INVALID_CODE. Kode berlaku 15 menit, 5 percobaan, sekali pakai, disimpan sebagai hash; kode baru membatalkan yang lama; sukses mencabut semua refresh token. Akun demo bersama (demo@nandur.com dan akun contoh ganti peran) -> 409 DEMO_ACCOUNT di kedua endpoint, supaya kata sandi demo tidak berubah.
 POST /auth/change-password {currentPassword, newPassword(min 8), refreshToken?} dengan token -> 204; refresh token lain dicabut (sesi pada refreshToken dipertahankan; tanpa itu semua dicabut); 400 WRONG_PASSWORD; akun demo 409 DEMO_ACCOUNT.
 GET /me ; PATCH /me {name?, phone?, address?, avatarUploadId?|null}. Foto profil: unggahan PUBLIC milik sendiri berjenis gambar; null menghapus foto.
 GET /me/sessions -> [{id, device, createdAt, lastUsedAt, current}] satu baris per sesi masuk yang masih berlaku. `device` ringkas dari User-Agent ("Chrome di macOS", "Aplikasi NANDUR di Android"); IP tidak disimpan. `current` ditentukan dari sesi pada access token.
@@ -125,7 +125,7 @@ GET /admin/ledger ; GET /admin/orders
 - Milestone: PLANTING butuh laporan PENANAMAN; GROWING butuh PEMUPUKAN atau PERAWATAN; PRE_HARVEST butuh PENGUKURAN dan status GROWING/HARVESTED.
 
 ## Mode demo (hanya bila DEMO_MODE=true, selalu mati di produksi)
-Akun utama untuk web dan mobile: `demo@nandor.com`, sandi `password123`, peran awal INVESTOR.
+Akun utama untuk web dan mobile: `demo@nandur.com`, sandi `user123`, peran awal INVESTOR.
 Objek User mendapat kolom opsional `demo: true` untuk empat akun contoh. Bila ada, klien menampilkan "Ganti peran".
 POST /demo/switch-role {role: INVESTOR|FARMER|BUYER|ADMIN} dengan token akun demo -> {user, accessToken, refreshToken} milik akun contoh peran itu. Refresh token lama dicabut. Selain akun demo: 403. Bila mode demo mati: 404.
 Akun contoh lain dengan sandi yang sama: admin@nandur.test, petani@nandur.test, pembeli@nandur.test. Semua data fiktif.
