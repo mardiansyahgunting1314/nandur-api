@@ -115,14 +115,18 @@ export function farmerRoutes(api: Api) {
       method: 'GET',
       url: '/tasks',
       tag: 'Cultivator Online',
-      summary: 'Tugas Cultivator Online, yang paling dekat tenggatnya dulu',
-      roles: ['FARMER'],
+      summary: 'Cultivator Online: tugasnya. Penanam: tugas di investasinya. Tenggat terdekat dulu',
+      roles: ['FARMER', 'INVESTOR'],
       query: PageQuery.extend({ status: z.enum(TASK_STATUSES).optional() }),
       response: TaskDto,
       list: true,
     },
     async ({ db, user, query }) => {
-      const where = and(eq(tasks.farmerId, user.id), query.status ? eq(tasks.status, query.status) : undefined);
+      const milik =
+        user.role === 'INVESTOR'
+          ? inArray(tasks.investmentId, db.select({ id: investments.id }).from(investments).where(eq(investments.investorId, user.id)))
+          : eq(tasks.farmerId, user.id);
+      const where = and(milik, query.status ? eq(tasks.status, query.status) : undefined);
       const [rows, total] = await Promise.all([
         db.select().from(tasks).where(where).orderBy(desc(tasks.status), asc(tasks.dueDate)).limit(pageOf(query).limit).offset(pageOf(query).offset),
         db.$count(tasks, where),

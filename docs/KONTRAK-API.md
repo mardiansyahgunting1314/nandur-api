@@ -90,7 +90,7 @@ GET /me/portfolio -> {totalInvested, activeTrees, activeInvestments, totalPayout
 
 ### Petani
 GET /farmer/summary -> {activeInvestments, openTasks, overdueTasks, reportsNeedingRevision, totalReleased}
-GET /tasks?status= ; POST /tasks/:id/done
+GET /tasks?status= (Cultivator Online: tugasnya; Penanam: tugas di investasinya, hanya baca) ; POST /tasks/:id/done
 PATCH /trees/:id/location {lat,lng}
 POST /reports {clientId(UUID, idempoten), investmentId, treeId?, activity, occurredAt, notes, …, photoIds[]}. clientId yang sama mengembalikan laporan lama dengan 200.
 PATCH /reports/:id (hanya NEEDS_REVISION; kembali SUBMITTED)

@@ -85,6 +85,12 @@ describe('hak akses per objek', () => {
     expect((await ctx.call('POST', '/harvests', { token: farmer2.token, body: { packageId: w.packageId, productType: 'KAYU', quantity: 1, unit: 'm3', harvestedAt: new Date().toISOString() } })).status).toBe(403);
     expect((await ctx.call('GET', '/reports', { token: farmer2.token })).body.meta.total).toBe(0);
     expect((await ctx.call('GET', '/tasks', { token: farmer2.token })).body.meta.total).toBe(0);
+    // Penanam melihat jadwal investasinya sendiri saja, dan tidak bisa menandainya selesai.
+    expect((await ctx.call('GET', '/tasks', { token: investor2.token })).body.meta.total).toBe(0);
+    const jadwal = await must(ctx.call('GET', '/tasks', { token: w.investor.token }));
+    expect(jadwal.body.data.length).toBeGreaterThan(0);
+    expect(jadwal.body.data.every((t: any) => t.investmentId === investmentId)).toBe(true);
+    expect((await ctx.call('POST', `/tasks/${jadwal.body.data[0].id}/done`, { token: w.investor.token })).status).toBe(403);
     // Penanam tidak bisa memakai fitur petani.
     expect((await ctx.call('POST', '/reports', { token: w.investor.token, body: reportBody(investmentId, 'PERAWATAN') })).status).toBe(403);
 
