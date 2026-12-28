@@ -3,6 +3,7 @@ import {
   bigint,
   boolean,
   check,
+  date,
   doublePrecision,
   index,
   integer,
@@ -358,6 +359,30 @@ export const reports = pgTable(
     index('reports_farmer_idx').on(t.farmerId),
     index('reports_status_idx').on(t.status),
   ],
+);
+
+/** Monitoring kondisi: kunjungan berkala tim monitoring, terpisah dari laporan pekerjaan Cultivator Online. */
+export const inspections = pgTable(
+  'inspections',
+  {
+    id: id(),
+    investmentId: uuid()
+      .notNull()
+      .references(() => investments.id),
+    monitorId: uuid()
+      .notNull()
+      .references(() => users.id),
+    visitedOn: date({ mode: 'string' }).notNull(),
+    aliveCount: integer().notNull(),
+    avgHeightCm: doublePrecision(),
+    avgDiameterCm: doublePrecision(),
+    condition: text().$type<Condition>().notNull(),
+    notes: text().notNull(),
+    photoIds: jsonb().$type<string[]>().notNull(),
+    createdAt: createdAt(),
+  },
+  // Satu kebun paling banyak satu hasil per hari: kiriman ganda ditolak basis data.
+  (t) => [uniqueIndex('inspections_investment_day_idx').on(t.investmentId, t.visitedOn)],
 );
 
 export const tasks = pgTable(

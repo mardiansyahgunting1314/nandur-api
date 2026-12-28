@@ -14,9 +14,11 @@ import {
   type Milestone,
   type Role,
   type VerificationStatus,
+  type Condition,
 } from '../contract.js';
 import type { Db } from '../db/client.js';
 import {
+  inspections,
   careItems,
   demands,
   investments,
@@ -47,6 +49,7 @@ import {
   type InvestInput,
 } from '../services/investments.js';
 import { completeOrder, confirmOrder, createHarvest, createListing, createOrder, shipOrder } from '../services/market.js';
+import { dayOf } from '../services/monitoring.js';
 import { createReport, reviewReport, type ReportFields } from '../services/reports.js';
 
 export const DEMO_EMAIL = 'demo@nandur.com';
@@ -73,10 +76,17 @@ export async function isSeeded(db: Db): Promise<boolean> {
   return (await db.$count(users)) > 0;
 }
 
+const MONITOR_EMAIL = 'monitoring@nandur.test';
+const MONITOR_NAME = 'Mbak Tari Monitoring';
+
 /** Basis data demo yang sudah terisi mengikuti login contoh terbaru. Hanya akun isDemo yang berubah. */
 export async function syncDemoLogin(db: Db, config: Config): Promise<void> {
   const passwordHash = await hashPassword(DEMO_PASSWORD, config.passwordCostLog2);
   await db.update(users).set({ passwordHash }).where(eq(users.isDemo, true));
+  const [monitor] = await db.select({ id: users.id }).from(users).where(and(eq(users.isDemo, true), eq(users.role, 'MONITOR')));
+  if (!monitor) {
+    await db.insert(users).values({ email: MONITOR_EMAIL, name: MONITOR_NAME, role: 'MONITOR', verificationStatus: 'VERIFIED', isDemo: true, passwordHash, phone: '081200000099' }).onConflictDoNothing();
+  }
   const [taken] = await db.select({ id: users.id }).from(users).where(eq(users.email, DEMO_EMAIL));
   if (!taken) await db.update(users).set({ email: DEMO_EMAIL }).where(and(eq(users.isDemo, true), eq(users.role, 'INVESTOR')));
 }
@@ -129,6 +139,7 @@ export async function seedDatabase({ db, config, storage }: SeedDeps): Promise<{
   await mkUser('petani5@nandur.test', 'Mbak Sari Tegalan', 'FARMER', 'UNSUBMITTED');
   const penanam2 = await mkUser('penanam2@nandur.test', 'Mas Agus Hijau', 'INVESTOR', 'UNSUBMITTED');
   const pembeli2 = await mkUser('pembeli2@nandur.test', 'Koh Hendra Niaga', 'BUYER', 'UNSUBMITTED');
+  const monitor = await mkUser(MONITOR_EMAIL, MONITOR_NAME, 'MONITOR', 'VERIFIED', true);
 
   // ---------- Berkas ----------
   let imageSeq = 0;
@@ -473,6 +484,18 @@ export async function seedDatabase({ db, config, storage }: SeedDeps): Promise<{
   await report(petani, growingOther, 'PENGUKURAN', 100, { notes: 'Pengukuran rutin, pertumbuhan merata.', heightCm: 470, diameterCm: 6.9, condition: 'BAIK' });
   const durian = await invest(penanam2, pDurian, 3);
   await grow(durian, petani2, landDurian, 0, 150, [140, 2.2]);
+
+  // Monitoring kondisi: kunjungan tim monitoring tiap 3 bulan. Durian belum pernah dikunjungi.
+  const visit = async (inv: InvestmentRow, daysAgo: number, aliveCount: number, avgHeightCm: number, avgDiameterCm: number, condition: Condition, notes: string) => {
+    await db.insert(inspections).values({
+      investmentId: inv.id, monitorId: monitor.id, visitedOn: dayOf(ago(daysAgo)), aliveCount, avgHeightCm, avgDiameterCm, condition, notes,
+      photoIds: [await image(monitor, 'kebun', 'PUBLIC')], createdAt: ago(daysAgo),
+    });
+  };
+  await visit(growing, 280, 60, 230, 3.1, 'BAIK', 'Semua pohon hidup, batang lurus, dan gulma terkendali.');
+  await visit(growing, 187, 59, 390, 5.4, 'BAIK', 'Satu pohon mati di sisi utara. Pohon lain tumbuh merata.');
+  await visit(growing, 95, 59, 535, 7.7, 'CUKUP', 'Dua pohon menunjukkan gejala karat tumor. Cultivator Online diminta memangkas bagian yang sakit.');
+  await visit(growingOther, 40, 98, 520, 7.6, 'BAIK', 'Pertumbuhan merata. Drainase di sisi bawah perlu dibersihkan.');
 
   // ---------- 4. SEDANG DITANAM: paket khusus lahan sendiri (laporan menunggu tinjauan admin) ----------
   const planting = await invest(demo, pJasa, 12);

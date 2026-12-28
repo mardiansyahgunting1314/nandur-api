@@ -6,7 +6,7 @@ Gagal: `{ "error": { "code", "message", "details"? } }`; message berbahasa Indon
 Auth: `Authorization: Bearer <accessToken>` (15 menit). Refresh token berputar, 30 hari, disimpan sebagai hash.
 
 ## Enum
-Role INVESTOR|FARMER|BUYER|ADMIN
+Role INVESTOR|FARMER|BUYER|ADMIN|MONITOR
 VerificationStatus UNSUBMITTED|PENDING|VERIFIED|REJECTED
 SpeciesCategory KAYU|MULTIGUNA
 ElevationZone RENDAH|MENENGAH|TINGGI
@@ -52,7 +52,7 @@ Notification { id, title, body, link|null, readAt|null, createdAt }
 
 ## Endpoint
 ### Auth
-POST /auth/register {name,email,phone,password(min 8),role: INVESTOR|FARMER|BUYER} -> {user, accessToken, refreshToken}. ADMIN tidak bisa lewat sini.
+POST /auth/register {name,email,phone,password(min 8),role: INVESTOR|FARMER|BUYER} -> {user, accessToken, refreshToken}. ADMIN dan MONITOR tidak bisa lewat sini.
 POST /auth/login {email,password} -> sama
 POST /auth/refresh {refreshToken} -> {accessToken, refreshToken}
 POST /auth/logout {refreshToken} -> 204
@@ -97,6 +97,14 @@ PATCH /reports/:id (hanya NEEDS_REVISION; kembali SUBMITTED)
 GET /reports (milik sendiri)
 POST /harvests {packageId, productType, quantity, unit, harvestedAt, notes} ; GET /harvests
 
+### Monitoring kondisi
+Kunjungan berkala tim monitoring (MONITOR), terpisah dari laporan pekerjaan Cultivator Online yang ditinjau admin. Jadwal: tiap 3 bulan sejak tanam atau kunjungan terakhir, hanya investasi GROWING. Tanggal berupa hari kalender WIB `YYYY-MM-DD`.
+Inspection {id, investmentId, investmentCode, packageTitle, monitor{id,name}, visitedOn, treeCount, aliveCount, avgHeightCm?, avgDiameterCm?, condition, notes, photos[{id,url}], createdAt}
+GET /monitoring/schedule (MONITOR/ADMIN) -> [{investmentId, investmentCode, packageTitle, speciesName, treeCount, land{name,district,regency,province,access}, plantedOn, lastVisitOn?, nextVisitOn, overdue}]. Tanpa identitas penanam.
+GET /monitoring/inspections?investmentId= (MONITOR/ADMIN)
+POST /monitoring/inspections {investmentId, visitedOn, aliveCount, avgHeightCm?, avgDiameterCm?, condition, notes, photoIds[1..6]} (MONITOR). Satu per kebun per hari: selebihnya 409. Penanam dan Cultivator Online diberi tahu.
+GET /investments/:id/inspections (penanam pemilik, Cultivator Online yang merawat, admin)
+
 ### Pasar
 POST /listings {harvestId,title,pricePerUnit,shippingNote,photoId?} (FARMER pemilik panen/ADMIN)
 POST /orders {listingId, quantity, shippingAddress} (BUYER) ; GET /orders (pembeli atau penjual) ; POST /orders/:id/confirm (penjual) ; /ship (penjual) ; /complete (pembeli, memicu bagi hasil sekali saja) ; /cancel (sebelum SHIPPED, stok kembali)
@@ -127,5 +135,5 @@ GET /admin/ledger ; GET /admin/orders
 ## Mode demo (hanya bila DEMO_MODE=true, selalu mati di produksi)
 Akun utama untuk web dan mobile: `demo@nandur.com`, sandi `user123`, peran awal INVESTOR.
 Objek User mendapat kolom opsional `demo: true` untuk empat akun contoh. Bila ada, klien menampilkan "Ganti peran".
-POST /demo/switch-role {role: INVESTOR|FARMER|BUYER|ADMIN} dengan token akun demo -> {user, accessToken, refreshToken} milik akun contoh peran itu. Refresh token lama dicabut. Selain akun demo: 403. Bila mode demo mati: 404.
+POST /demo/switch-role {role: INVESTOR|FARMER|BUYER|ADMIN|MONITOR} dengan token akun demo -> {user, accessToken, refreshToken} milik akun contoh peran itu. Refresh token lama dicabut. Selain akun demo: 403. Bila mode demo mati: 404.
 Akun contoh lain dengan sandi yang sama: admin@nandur.test, petani@nandur.test, pembeli@nandur.test. Semua data fiktif.

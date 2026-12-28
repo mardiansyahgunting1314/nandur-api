@@ -19,6 +19,7 @@ import { farmerRoutes } from './routes/farmer.js';
 import { investmentRoutes } from './routes/investments.js';
 import { landRoutes } from './routes/lands.js';
 import { marketRoutes } from './routes/market.js';
+import { monitoringRoutes } from './routes/monitoring.js';
 import { publicRoutes } from './routes/public.js';
 import { uploadRoutes } from './routes/uploads.js';
 
@@ -124,6 +125,7 @@ export async function buildApp(opts: {
         { name: 'Lahan', description: 'Lahan milik petani atau penanam' },
         { name: 'Penanam', description: 'Simulasi biaya, investasi, pohon, dana titipan' },
         { name: 'Cultivator Online', description: 'Tugas, laporan, lokasi pohon, panen' },
+        { name: 'Monitoring', description: 'Kunjungan berkala tim monitoring: jadwal dan hasil' },
         { name: 'Pasar', description: 'Hasil panen dijual, pesanan, permintaan pembeli' },
         { name: 'Notifikasi', description: 'Kabar untuk pengguna' },
         { name: 'Admin', description: 'Verifikasi, paket, pencairan, tinjauan laporan, buku dana' },
@@ -146,6 +148,7 @@ export async function buildApp(opts: {
       investmentRoutes(api);
       farmerRoutes(api);
       marketRoutes(api);
+      monitoringRoutes(api);
       adminRoutes(api);
     },
     { prefix: '/v1' },

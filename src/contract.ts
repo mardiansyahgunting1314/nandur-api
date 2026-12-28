@@ -1,7 +1,7 @@
 // Enum dan bentuk objek dari docs/KONTRAK-API.md. Dipakai untuk validasi masukan dan dokumentasi OpenAPI.
 import { z } from 'zod';
 
-export const ROLES = ['INVESTOR', 'FARMER', 'BUYER', 'ADMIN'] as const;
+export const ROLES = ['INVESTOR', 'FARMER', 'BUYER', 'ADMIN', 'MONITOR'] as const;
 export const VERIFICATION_STATUSES = ['UNSUBMITTED', 'PENDING', 'VERIFIED', 'REJECTED'] as const;
 export const SPECIES_CATEGORIES = ['KAYU', 'MULTIGUNA'] as const;
 export const ELEVATION_ZONES = ['RENDAH', 'MENENGAH', 'TINGGI'] as const;
@@ -263,6 +263,38 @@ export const ReportDto = z.object({
   reviewNote: z.string().nullable(),
   recommendation: z.string().nullable(),
   createdAt: iso,
+});
+
+/** Hasil kunjungan tim monitoring. Tanggal berupa hari kalender (YYYY-MM-DD). */
+export const InspectionDto = z.object({
+  id: uuid,
+  investmentId: uuid,
+  investmentCode: z.string(),
+  packageTitle: z.string(),
+  monitor: ref,
+  visitedOn: z.iso.date(),
+  treeCount: z.number().int(),
+  aliveCount: z.number().int(),
+  avgHeightCm: z.number().nullable(),
+  avgDiameterCm: z.number().nullable(),
+  condition: z.enum(CONDITIONS),
+  notes: z.string(),
+  photos: z.array(z.object({ id: uuid, url: z.string() })),
+  createdAt: iso,
+});
+
+/** Satu kebun dalam jadwal monitoring. Tidak memuat identitas penanam. */
+export const MonitoringScheduleDto = z.object({
+  investmentId: uuid,
+  investmentCode: z.string(),
+  packageTitle: z.string(),
+  speciesName: z.string(),
+  treeCount: z.number().int(),
+  land: z.object({ name: z.string(), district: z.string(), regency: z.string(), province: z.string(), access: z.string() }),
+  plantedOn: z.iso.date(),
+  lastVisitOn: z.iso.date().nullable(),
+  nextVisitOn: z.iso.date(),
+  overdue: z.boolean(),
 });
 
 export const TreeDetailDto = TreeDto.extend({ reports: z.array(ReportDto) });
