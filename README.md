@@ -154,3 +154,7 @@ Ditunda sampai setelah demo:
 - `Dockerfile` dan `docker-compose.yml` (Postgres opsional).
 - Tes pada Postgres sungguhan dan tes kasus tepi yang lebih lengkap.
 - Payment gateway, e-KYC, tanda tangan elektronik, notifikasi push, lelang, rating petani (fase berikutnya di `docs/PRODUK.md`).
+
+## Lisensi
+
+Kode sumber terbuka dengan [lisensi MIT](LICENSE): bebas dipakai, diubah, dan dibagikan, asal pemberitahuan hak cipta tetap disertakan.
