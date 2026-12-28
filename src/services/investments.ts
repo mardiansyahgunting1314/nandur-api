@@ -212,7 +212,7 @@ export async function paySimulated(db: Db, user: UserRow, investmentId: string):
       inv.investorId,
       'funds',
       'Pembayaran diterima',
-      `Dana ${rupiah(inv.total)} untuk ${inv.code} sudah masuk dana titipan. Petani akan mulai menanam.`,
+      `Dana ${rupiah(inv.total)} untuk ${inv.code} sudah masuk dana titipan. Cultivator Online akan mulai menanam.`,
       `/investments/${inv.id}`,
     );
     await notify(
@@ -286,7 +286,7 @@ export async function releaseMilestone(db: Db, investmentId: string, milestone: 
       .limit(1);
     if (!approved) {
       throw invalidState(
-        `Belum ada laporan ${needed.join(' atau ').toLowerCase()} yang disetujui. Tinjau laporan petani dulu.`,
+        `Belum ada laporan ${needed.join(' atau ').toLowerCase()} yang disetujui. Tinjau laporan Cultivator Online dulu.`,
       );
     }
     const [pkg] = await tx.select().from(packages).where(eq(packages.id, inv.packageId)).limit(1);
@@ -323,7 +323,7 @@ export async function releaseMilestone(db: Db, investmentId: string, milestone: 
       tx,
       inv.investorId,
       'funds',
-      'Dana titipan dicairkan ke petani',
+      'Dana titipan dicairkan ke Cultivator Online',
       `${rupiah(amount)} dicairkan untuk ${MILESTONE_LABEL[milestone]} ${inv.code}.`,
       `/investments/${inv.id}`,
     );

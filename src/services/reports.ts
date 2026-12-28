@@ -161,7 +161,7 @@ export async function reviewReport(
     if (!rep) {
       const [exists] = await tx.select({ id: reports.id }).from(reports).where(eq(reports.id, reportId)).limit(1);
       if (!exists) throw notFound('Laporan');
-      throw invalidState('Laporan ini sudah ditinjau atau sedang menunggu perbaikan petani.');
+      throw invalidState('Laporan ini sudah ditinjau atau sedang menunggu perbaikan Cultivator Online.');
     }
     const [inv] = await tx.select().from(investments).where(eq(investments.id, rep.investmentId)).limit(1);
     const label = ACTIVITY_LABEL[rep.activity];

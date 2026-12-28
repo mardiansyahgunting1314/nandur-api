@@ -77,8 +77,8 @@ export function farmerRoutes(api: Api) {
     {
       method: 'GET',
       url: '/farmer/summary',
-      tag: 'Petani',
-      summary: 'Ringkasan petani',
+      tag: 'Cultivator Online',
+      summary: 'Ringkasan Cultivator Online',
       roles: ['FARMER'],
       response: z.object({
         activeInvestments: z.number(),
@@ -114,8 +114,8 @@ export function farmerRoutes(api: Api) {
     {
       method: 'GET',
       url: '/tasks',
-      tag: 'Petani',
-      summary: 'Tugas petani, yang paling dekat tenggatnya dulu',
+      tag: 'Cultivator Online',
+      summary: 'Tugas Cultivator Online, yang paling dekat tenggatnya dulu',
       roles: ['FARMER'],
       query: PageQuery.extend({ status: z.enum(TASK_STATUSES).optional() }),
       response: TaskDto,
@@ -135,7 +135,7 @@ export function farmerRoutes(api: Api) {
     {
       method: 'POST',
       url: '/tasks/:id/done',
-      tag: 'Petani',
+      tag: 'Cultivator Online',
       summary: 'Tandai tugas selesai (aman dipanggil ulang)',
       roles: ['FARMER'],
       params: IdParams,
@@ -158,7 +158,7 @@ export function farmerRoutes(api: Api) {
     {
       method: 'PATCH',
       url: '/trees/:id/location',
-      tag: 'Petani',
+      tag: 'Cultivator Online',
       summary: 'Catat koordinat pohon',
       roles: ['FARMER'],
       params: IdParams,
@@ -185,7 +185,7 @@ export function farmerRoutes(api: Api) {
     {
       method: 'POST',
       url: '/reports',
-      tag: 'Petani',
+      tag: 'Cultivator Online',
       summary: 'Kirim laporan. clientId yang sama mengembalikan laporan lama dengan 200 (baru: 201)',
       roles: ['FARMER'],
       body: ReportBody,
@@ -203,7 +203,7 @@ export function farmerRoutes(api: Api) {
     {
       method: 'PATCH',
       url: '/reports/:id',
-      tag: 'Petani',
+      tag: 'Cultivator Online',
       summary: 'Perbaiki laporan (hanya NEEDS_REVISION); kembali SUBMITTED',
       roles: ['FARMER'],
       params: IdParams,
@@ -221,7 +221,7 @@ export function farmerRoutes(api: Api) {
     {
       method: 'GET',
       url: '/reports',
-      tag: 'Petani',
+      tag: 'Cultivator Online',
       summary: 'Laporan milik sendiri',
       roles: ['FARMER'],
       query: PageQuery.extend({ status: z.enum(REPORT_STATUSES).optional(), investmentId: z.uuid().optional() }),
@@ -246,7 +246,7 @@ export function farmerRoutes(api: Api) {
     {
       method: 'POST',
       url: '/harvests',
-      tag: 'Petani',
+      tag: 'Cultivator Online',
       summary: 'Catat panen. Investasi GROWING pada paket itu menjadi HARVESTED',
       roles: ['FARMER'],
       body: z.object({
@@ -270,8 +270,8 @@ export function farmerRoutes(api: Api) {
     {
       method: 'GET',
       url: '/harvests',
-      tag: 'Petani',
-      summary: 'Petani: panen miliknya. Penanam: panen dari investasinya. Admin: semua',
+      tag: 'Cultivator Online',
+      summary: 'Cultivator Online: panen miliknya. Penanam: panen dari investasinya. Admin: semua',
       roles: ['FARMER', 'INVESTOR', 'ADMIN'],
       query: PageQuery.extend({ packageId: z.uuid().optional() }),
       response: HarvestDto,

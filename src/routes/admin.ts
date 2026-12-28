@@ -90,7 +90,7 @@ async function checkPackageLinks(
   ]);
   if (!sp) throw validation('Jenis pohon tidak ditemukan.');
   if (!land) throw validation('Lahan tidak ditemukan.');
-  if (!farmer || farmer.role !== 'FARMER') throw validation('farmerId harus akun petani.');
+  if (!farmer || farmer.role !== 'FARMER') throw validation('farmerId harus akun Cultivator Online.');
   let reservedForUserId = p.reservedForUserId ?? null;
   if (land.purpose === 'PARTNER') {
     if (land.ownerId !== farmer.id) throw validation('Lahan mitra harus milik petani yang mengerjakan paket.');
@@ -235,7 +235,7 @@ export function adminRoutes(api: Api) {
       method: 'POST',
       url: '/admin/users/:id/verify',
       tag: 'Admin',
-      summary: 'Setujui atau tolak verifikasi petani (hanya yang PENDING)',
+      summary: 'Setujui atau tolak verifikasi Cultivator Online (hanya yang PENDING)',
       roles: ADMIN,
       params: IdParams,
       body: Decision,
@@ -435,7 +435,7 @@ export function adminRoutes(api: Api) {
       method: 'POST',
       url: '/admin/packages/:id/publish',
       tag: 'Admin',
-      summary: 'Terbitkan paket: lahan dan petani harus VERIFIED, bagi hasil berjumlah 100',
+      summary: 'Terbitkan paket: lahan dan Cultivator Online harus VERIFIED, bagi hasil berjumlah 100',
       roles: ADMIN,
       params: IdParams,
       response: PackageDto,
@@ -450,9 +450,9 @@ export function adminRoutes(api: Api) {
           tx.select().from(users).where(eq(users.id, pkg.farmerId)).limit(1),
         ]);
         if (land?.status !== 'VERIFIED') throw invalidState('Lahan paket ini belum lolos verifikasi.');
-        if (farmer?.verificationStatus !== 'VERIFIED') throw invalidState('Petani paket ini belum terverifikasi.');
+        if (farmer?.verificationStatus !== 'VERIFIED') throw invalidState('Cultivator Online paket ini belum terverifikasi.');
         if (pkg.shareInvestorPct + pkg.shareFarmerPct + pkg.sharePlatformPct !== 100) {
-          throw invalidState('Bagi hasil penanam, petani, dan NANDUR harus berjumlah tepat 100%.');
+          throw invalidState('Bagi hasil penanam, Cultivator Online, dan NANDUR harus berjumlah tepat 100%.');
         }
         const [updated] = await tx.update(packages).set({ status: 'OPEN' }).where(eq(packages.id, pkg.id)).returning();
         if (pkg.reservedForUserId) {
@@ -499,7 +499,7 @@ export function adminRoutes(api: Api) {
       method: 'POST',
       url: '/admin/investments/:id/release',
       tag: 'Admin',
-      summary: 'Cairkan dana titipan ke petani per tahap (40/30/30). Perlu laporan disetujui; tiap tahap sekali',
+      summary: 'Cairkan dana titipan ke Cultivator Online per tahap (40/30/30). Perlu laporan disetujui; tiap tahap sekali',
       roles: ADMIN,
       params: IdParams,
       body: z.object({ milestone: z.enum(MILESTONES) }),
@@ -517,7 +517,7 @@ export function adminRoutes(api: Api) {
       method: 'POST',
       url: '/admin/tasks',
       tag: 'Admin',
-      summary: 'Beri tugas kepada petani yang mengerjakan investasi',
+      summary: 'Beri tugas kepada Cultivator Online yang mengerjakan investasi',
       roles: ADMIN,
       body: z.object({
         investmentId: z.uuid(),
@@ -558,7 +558,7 @@ export function adminRoutes(api: Api) {
       method: 'GET',
       url: '/admin/reports',
       tag: 'Admin',
-      summary: 'Semua laporan petani',
+      summary: 'Semua laporan Cultivator Online',
       roles: ADMIN,
       query: PageQuery.extend({ status: z.enum(REPORT_STATUSES).optional(), investmentId: z.uuid().optional() }),
       response: ReportDto,

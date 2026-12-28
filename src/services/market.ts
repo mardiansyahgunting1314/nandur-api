@@ -265,7 +265,7 @@ export async function completeOrder(db: Db, buyer: UserRow, orderId: string): Pr
         amount: split.farmer,
         orderId: o.id,
         userId: o.sellerId,
-        note: `Bagi hasil petani dari ${label}`,
+        note: `Bagi hasil Cultivator Online dari ${label}`,
         idempotencyKey: `sale:${o.id}:farmer`,
       },
       {

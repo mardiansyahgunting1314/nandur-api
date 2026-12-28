@@ -15,7 +15,7 @@ export function marketRoutes(api: Api) {
       method: 'POST',
       url: '/listings',
       tag: 'Pasar',
-      summary: 'Jual hasil panen di Pasar (petani pemilik panen atau admin). Satu panen satu penawaran',
+      summary: 'Jual hasil panen di Pasar (Cultivator Online pemilik panen atau admin). Satu panen satu penawaran',
       roles: ['FARMER', 'ADMIN'],
       body: z.object({
         harvestId: z.uuid(),
@@ -108,7 +108,7 @@ export function marketRoutes(api: Api) {
       method: 'GET',
       url: '/demands',
       tag: 'Pasar',
-      summary: 'Permintaan pembeli. Pembeli: miliknya. Petani dan admin: yang masih OPEN',
+      summary: 'Permintaan pembeli. Pembeli: miliknya. Cultivator Online dan admin: yang masih OPEN',
       roles: ['BUYER', 'FARMER', 'ADMIN'],
       query: PageQuery,
       response: DemandDto,

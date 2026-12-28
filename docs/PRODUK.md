@@ -4,6 +4,12 @@
 
 Sumber: "Project Idea mas Heru", "Aplikasi Tanam Pohon Draft_02", "Proposal Bisnis Agritech Budidaya Pohon draft_02".
 
+
+## Istilah peran
+- **Cultivator Online**: pelaksana pekerjaan budidaya (peran `FARMER` di kode dan API). Tim dibentuk dengan standar kompetensi tertentu; bisa perorangan, Kelompok Tani, Gapoktan, koperasi, dan sebagainya.
+- **Petani**: pemilik lahan. Petani bisa berperan juga sebagai Cultivator Online.
+- Teks di layar memakai istilah ini. Di dokumen lama, "petani" sebagai pelaksana berarti Cultivator Online.
+
 ## Pengguna
 
 | Peran | Kode | Kebutuhan utama | Perangkat |

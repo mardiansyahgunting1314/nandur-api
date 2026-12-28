@@ -95,7 +95,7 @@ export function landRoutes(api: Api) {
       method: 'POST',
       url: '/lands',
       tag: 'Lahan',
-      summary: 'Tambah lahan (DRAFT). Tujuan ditentukan server: petani = PARTNER, penanam = OWN_SERVICE',
+      summary: 'Tambah lahan (DRAFT). Tujuan ditentukan server: Cultivator Online = PARTNER, penanam = OWN_SERVICE',
       roles,
       body: LandBody,
       response: LandDto,
